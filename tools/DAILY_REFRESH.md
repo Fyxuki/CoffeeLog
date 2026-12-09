@@ -1,5 +1,9 @@
 # Daily catalogue refresh
 
+If the catalogue spreadsheet changed since the last run, first run
+`python3 tools/build_from_catalog.py <xlsx>` and copy any new photos from the
+project's photo zip into `assets/beans/` (names = the sheet's Image File Name).
+
 Runs every day at 02:40 Asia/Jakarta. Source of truth: each roastery's official
 Tokopedia store (the `shop` field in `js/data/roasteries.js`).
 
@@ -19,6 +23,7 @@ Tokopedia store (the `shop` field in `js/data/roasteries.js`).
    Pick `category`, `origin.island` and `processGroups` from values already used.
 4. Image: on the product page take the main 1600px `img`, draw it on a 1000x1000
    canvas, export `toDataURL('image/jpeg', 0.82)`, save the string to a file and run
-   `python3 tools/catalog_sync.py image FILE "<Bean Name> - <Size>"`.
+   `python3 tools/catalog_sync.py image FILE "<Roastery short name> - <Bean Name>"`
+   (one photo per coffee; every size of it uses the same file).
 5. `python3 tools/catalog_sync.py apply patch.json`, check the beans count, commit to
    `main` and push (GitHub Pages deploys on push).

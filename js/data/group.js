@@ -3,7 +3,7 @@
    ---------------------------------------------------------------------
    beans.js has one entry per shop listing, so the same coffee in
    200 g and 1 kg is two entries. This file merges entries with the same
-   roastery and name into one bean, with its sizes listed smallest first
+   `group` (the spreadsheet's Bean Key; else roastery and name) into one bean, with its sizes listed smallest first
    in `sizes`. The bean keeps the id of its smallest size.
    BEAN_LISTINGS keeps the original list; BEAN_ALIAS maps every listing
    id to the merged bean's id (old links and wishlists keep working).
@@ -20,7 +20,7 @@ const sizeGrams = (s) => {
 (() => {
   const groups = new Map();
   for (const b of BEAN_LISTINGS) {
-    const k = b.roastery + "|" + b.name.trim().toLowerCase();
+    const k = b.group || b.roastery + "|" + b.name.trim().toLowerCase();
     if (!groups.has(k)) groups.set(k, []);
     groups.get(k).push(b);
   }
