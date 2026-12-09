@@ -1,682 +1,205 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Coffee — Multi Page</title>
-
-<style>
-/* ============================
-   GLOBAL
-============================ */
-body {
-    margin: 0;
-    font-family: Arial;
-    background: #fff;
-    color: #222;
-}
-body.sidebar-open { overflow: hidden; }
-
-/* ============================
-   TOP NAVBAR
-============================ */
-.top-nav {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 8px 50px;
-    font-size: 13px;
-    background: #111;
-    color: #fff;
-}
-
-.top-nav-left {
-    opacity: 0.85;
-}
-
-.top-nav-right a {
-    color: #fff;
-    text-decoration: none;
-    margin-left: 18px;
-    font-size: 13px;
-}
-.top-nav-right a:hover {
-    text-decoration: underline;
-}
-
-
-/* ============================
-   NAVBAR
-============================ */
-.nav {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 18px 50px;
-    border-bottom: 1px solid #eee;
-}
-.nav-right a {
-    margin-left: 28px;
-    text-decoration: none;
-    color: #333;
-    font-size: 15px;
-}
-
-/* ============================
-   TOP SECTION
-============================ */
-.image-bar {
-    width: 100%;
-    margin: 0 auto 40px;
-}
-.image-bar img {
-    width: 100%;
-    height: 420px;
-    object-fit: cover;
-    border-radius: 16px;
-    display: block;
-}
-
-.top-tools {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 0 50px;
-    margin-bottom: 30px;
-}
-.left-tools {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-}
-.filter-btn,
-.toggle-btn {
-    border: 1px solid #ccc;
-    padding: 8px 18px;
-    border-radius: 6px;
-    cursor: pointer;
-    background: #fff;
-    font-size: 14px;
-}
-.sort-box select {
-    padding: 10px;
-    border-radius: 6px;
-    border: 1px solid #ccc;
-}
-
-/* ============================
-   PRODUCT CARD
-============================ */
-.product-card {
-    width: 80%;
-    margin: 0 auto 30px;
-    display: flex;
-    gap: 24px;
-    border: 1px solid #eee;
-    border-radius: 12px;
-    padding: 20px;
-    transition: .3s;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.12);
-}
-.product-card:hover {
-    box-shadow: 0 6px 20px rgba(0,0,0,0.18);
-    transform: translateY(-2px);
-}
-.product-image {
-    width: 260px;
-    height: 330px;
-    background: #f3f3f3;
-    border-radius: 12px;
-    position: relative;
-    overflow: hidden;
-}
-.product-image img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-}
-.sold-out-badge {
-    position: absolute;
-    bottom: 20px;
-    left: 50%;
-    transform: translateX(-50%);
-    background: white;
-    padding: 8px 18px;
-    border: 1px solid #ddd;
-    border-radius: 999px;
-    font-size: 14px;
-    font-weight: bold;
-}
-
-.product-info { flex: 1; }
-.product-title {
-    font-size: 20px;
-    font-weight: bold;
-    margin-bottom: 6px;
-}
-.price-old {
-    text-decoration: line-through;
-    color: #777;
-    margin-right: 10px;
-}
-.price-new {
-    color: #c0392b;
-    font-weight: bold;
-}
-.product-details {
-    margin-top: 10px;
-    line-height: 1.5;
-    font-size: 14px;
-    color: #444;
-}
-
-.actions {
-    display: flex;
-    gap: 12px;
-    margin-top: 14px;
-}
-.icon-btn {
-    width: 36px;
-    height: 36px;
-    border: 1px solid #ccc;
-    border-radius: 6px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    background: #fff;
-}
-
-/* ============================
-   COMPACT GRID
-============================ */
-.compact #product-list {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 22px;
-    width: 92%;
-    margin: auto;
-}
-
-.compact .product-card {
-    flex-direction: column;
-    width: 100%;
-    padding: 0;
-    text-align: center;
-}
-.compact .product-image {
-    width: 100%;
-    height: 220px;
-}
-.compact .product-info { display: none; }
-.compact-title {
-    font-size: 16px;
-    padding: 10px;
-    font-weight: bold;
-}
-
-/* ============================
-   PAGINATION
-============================ */
-.pagination {
-    text-align: center;
-    margin: 40px 0;
-    display: flex;
-    justify-content: center;
-    gap: 16px;
-    align-items: center;
-}
-.pagination button {
-    padding: 10px 16px;
-    border-radius: 6px;
-    border: 1px solid #ccc;
-    background: #fff;
-    cursor: pointer;
-}
-
-/* ============================
-   SIDEBAR FILTER
-============================ */
-#filter-sidebar {
-    position: fixed;
-    top: 0;
-    left: -320px;
-    width: 300px;
-    height: 100%;
-    background: #fff;
-    border-right: 1px solid #ddd;
-    padding: 25px;
-    transition: .3s;
-    overflow-y: auto;
-    z-index: 100000;
-}
-#filter-sidebar.active { left: 0; }
-
-.close-sidebar {
-    position: absolute;
-    top: 14px;
-    right: 14px;
-    font-size: 22px;
-    font-weight: bold;
-    cursor: pointer;
-    background: none;
-    border: none;
-    color: #333;
-}
-
-#sidebar-overlay {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background: rgba(0,0,0,0.45);
-    backdrop-filter: blur(2px);
-    opacity: 0;
-    visibility: hidden;
-    transition: .3s;
-    z-index: 9999;
-}
-#sidebar-overlay.active {
-    opacity: 1;
-    visibility: visible;
-}
-
-.filter-title {
-    font-size: 20px;
-    font-weight: bold;
-    margin-bottom: 14px;
-}
-.filter-section {
-    margin-bottom: 22px;
-}
-.filter-section label {
-    display: block;
-    margin: 6px 0;
-    font-size: 15px;
-}
-.clear-btn {
-    width: 100%;
-    padding: 10px;
-    border: 1px solid #c0392b;
-    color: #c0392b;
-    background: #fff;
-    border-radius: 8px;
-    cursor: pointer;
-    font-size: 15px;
-    margin-top: 10px;
-}
-</style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CoffeeLog Coffee Journal</title>
+<meta name="claude:search" content="A journal and catalogue of Indonesian specialty coffee, starting with roasteries in Bandung and Jakarta. Visitors browse a roastery list and a bean list as picture cards, sort them A–Z or by location, filter by origin region, taste family, city and process, open a bean's cupping review with scores, Agtron roast colour and tasting notes, and read a coffee glossary, and sign in to keep a wishlist of beans. Clean white design with a black top bar, brown logo and roasted-bean banner, like a coffee logbook or directory.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
 </head>
-
 <body>
 
+<!-- ================= HEADER ================= -->
+<div class="top-nav"><div class="wrap">
+  <span class="top-note">A journal of Indonesian coffee · Bandung &amp; Jakarta</span>
+  <span class="top-note">Sample data</span>
+</div></div>
 
-<!-- ========== OVERLAY ========== -->
-<div id="sidebar-overlay"></div>
+<header class="nav"><div class="wrap">
+  <a class="logo" href="#home"><img src="assets/logo.png" alt="">CoffeeLog</a>
+  <nav class="menu" aria-label="Main">
+    <a href="#home" data-nav="home">Home</a>
+    <a href="#roastery" data-nav="roastery">Roastery</a>
+    <a href="#beans" data-nav="beans">Beans</a>
+    <a href="#glossary" data-nav="glossary">Glossary</a>
+    <a href="#contact" data-nav="contact">Contact Us</a>
+  </nav>
+  <div class="menu-wrap">
+    <button class="icon-pill" id="menu-toggle" aria-haspopup="true" aria-expanded="false" aria-controls="main-menu"><span class="burger" aria-hidden="true">☰</span> <span class="lbl">Menu</span></button>
+    <nav class="dropdown" id="main-menu" aria-label="Account and pages" hidden>
+      <div class="dd-group">
+        <a href="#account" id="menu-account">Log in / Sign up</a>
+        <a href="#wishlist" id="menu-wish" hidden>Wishlist <span id="menu-wish-count"></span></a>
+      </div>
+      <div class="dd-group">
+        <a href="#home">Home</a><a href="#roastery">Roastery</a><a href="#beans">Beans</a><a href="#glossary">Glossary</a><a href="#contact">Contact Us</a>
+      </div>
+    </nav>
+  </div>
+</div></header>
 
-<!-- ========== SIDEBAR FILTER ========== -->
-<div id="filter-sidebar">
-    <button class="close-sidebar" id="closeSidebar">×</button>
+<main>
 
-    <div class="filter-title">Filter</div>
-
-    <div class="filter-section"><b>Biji Kopi</b>
-        <label><input type="checkbox" class="filter-check" value="arabica"> Arabica</label>
-        <label><input type="checkbox" class="filter-check" value="robusta"> Robusta</label>
-        <label><input type="checkbox" class="filter-check" value="blend"> Blend</label>
+<!-- ================= HOME ================= -->
+<section data-page="home">
+  <div class="wrap">
+    <div class="image-bar">
+      <img src="assets/banner-beans.jpg" alt="Roasted coffee beans">
+      <div class="banner-text">
+        <h1>Every Indonesian coffee, logged and cupped</h1>
+        <p>A growing journal of roasteries and the beans they roast, starting with Bandung and Jakarta.</p>
+        <a class="btn btn-light" href="#beans">Explore beans</a>
+      </div>
     </div>
+    <div class="stats" id="home-stats"></div>
+  </div>
+  <div class="wrap band">
+    <div class="section-head"><h2>Recently logged beans</h2><a class="more" href="#beans">All beans →</a></div>
+    <div class="grid" id="home-beans"></div>
+  </div>
+  <div class="band band-soft"><div class="wrap">
+    <div class="section-head"><h2>Roasteries</h2><a class="more" href="#roastery">All roasteries →</a></div>
+    <div class="grid grid-wide" id="home-roasteries"></div>
+  </div></div>
+</section>
 
-    <div class="filter-section"><b>Brewing Methode</b>
-        <label><input type="checkbox" class="filter-check" value="manual"> Manual Brew</label>
-        <label><input type="checkbox" class="filter-check" value="espresso"> Espresso</label>
+<!-- ================= ROASTERY ================= -->
+<section data-page="roastery" hidden><div class="wrap band">
+  <div class="page-head"><h1>Roasteries</h1><p class="muted">Independent roasteries in Bandung and Jakarta. Tap one to see the beans logged from it.</p></div>
+  <div class="toolbar">
+    <input type="search" id="roastery-q" placeholder="Search roastery or area" aria-label="Search roasteries">
+    <div id="roastery-sort"></div>
+  </div>
+  <p class="muted small" id="roastery-count"></p>
+  <div class="grid grid-wide" id="roastery-grid"></div>
+</div></section>
+
+<!-- ================= BEANS ================= -->
+<section data-page="beans" hidden><div class="wrap band">
+  <div class="page-head"><h1>Beans</h1><p class="muted">Every bag in the journal. Tap a bean for its cupping notes.</p></div>
+  <div class="toolbar filter-bar">
+    <input type="search" id="bean-q" placeholder="Search bean, roastery, flavor" aria-label="Search beans">
+    <button class="btn drop-btn" id="filter-toggle" aria-expanded="false" aria-controls="filter-panel">Filters ▾</button>
+    <div id="bean-sort"></div>
+    <div class="filter-panel" id="filter-panel" hidden>
+      <div class="filter-head"><b>Filters</b><button class="link" id="filter-close" aria-label="Close filters">Close ✕</button></div>
+      <div class="filter-body" id="filter-groups"></div>
+      <div class="filter-foot"><span class="muted small" id="filter-total"></span>
+        <span class="filter-btns"><button class="btn" id="filter-clear-btn" data-reset="beans">Clear all</button><button class="btn btn-dark" id="filter-apply">Show beans</button></span></div>
     </div>
+  </div>
+  <div class="active-filters" id="active-filters"></div>
+  <p class="muted small" id="bean-count"></p>
+  <div class="grid" id="bean-grid"></div>
+</div></section>
 
-    <div class="filter-section"><b>Taste Notes</b>
-        <label><input type="checkbox" class="filter-check" value="fruity"> Fruity</label>
-        <label><input type="checkbox" class="filter-check" value="floral"> Floral</label>
-        <label><input type="checkbox" class="filter-check" value="nutty"> Nutty</label>
+<!-- ================= GLOSSARY ================= -->
+<section data-page="glossary" hidden><div class="wrap band two-col">
+  <div class="sticky">
+    <h1>Glossary</h1>
+    <p class="muted">Words you will meet on Indonesian coffee bags and in cupping notes.</p>
+    <input type="search" id="glossary-q" placeholder="Find a term" aria-label="Find a glossary term">
+  </div>
+  <div id="glossary-list" class="glossary"></div>
+</div></section>
+
+<!-- ================= ACCOUNT (js/account.js) ================= -->
+<section data-page="account" hidden><div class="wrap band">
+  <div class="page-head"><h1 id="account-title">Log in</h1><p class="muted">An account keeps your wishlist of beans, on any device.</p></div>
+  <div class="account" id="account-box">
+    <div class="acct-main">
+      <p class="warn" id="acct-off" hidden>Accounts are not switched on yet. The site owner needs to add the Supabase project URL and key in <b>js/config.js</b>.</p>
+      <div class="acct-tabs" id="acct-tabs" role="group" aria-label="Log in or sign up">
+        <button class="btn" data-acct-tab="login" aria-pressed="true">Log in</button><button class="btn" data-acct-tab="signup" aria-pressed="false">Sign up</button>
+      </div>
+      <form class="contact acct-form" id="acct-login" data-acct-view="login" autocomplete="on">
+        <label for="l-email">Email<input id="l-email" name="email" type="email" autocomplete="email" required></label>
+        <label for="l-pass">Password<input id="l-pass" name="password" type="password" autocomplete="current-password" required></label>
+        <button class="btn btn-dark" type="submit">Log in</button>
+        <a href="#account" class="small" id="acct-forgot-link">Forgot password?</a>
+      </form>
+      <form class="contact acct-form" id="acct-signup" data-acct-view="signup" autocomplete="on" hidden>
+        <label for="s-name">Name<input id="s-name" name="name" autocomplete="name" required></label>
+        <label for="s-email">Email<input id="s-email" name="email" type="email" autocomplete="email" required></label>
+        <label for="s-pass">Password <span class="muted">(at least 8 characters)</span><input id="s-pass" name="password" type="password" minlength="8" autocomplete="new-password" required></label>
+        <label for="s-pass2">Password again<input id="s-pass2" name="password2" type="password" minlength="8" autocomplete="new-password" required></label>
+        <button class="btn btn-dark" type="submit">Create account</button>
+      </form>
+      <form class="contact acct-form" id="acct-forgot" data-acct-view="forgot" hidden>
+        <p class="muted small">Enter your email and we'll send a link to choose a new password.</p>
+        <label for="f-email">Email<input id="f-email" name="email" type="email" autocomplete="email" required></label>
+        <button class="btn btn-dark" type="submit">Send reset link</button>
+        <a href="#account" class="small" id="acct-back">← Back to log in</a>
+      </form>
+      <form class="contact acct-form" id="acct-recover" data-acct-view="recover" hidden>
+        <label for="r-pass">New password <span class="muted">(at least 8 characters)</span><input id="r-pass" name="password" type="password" minlength="8" autocomplete="new-password" required></label>
+        <button class="btn btn-dark" type="submit">Save new password</button>
+      </form>
+      <div data-acct-view="profile" hidden>
+        <dl class="acct-info">
+          <dt>Name</dt><dd id="acct-name"></dd>
+          <dt>Email</dt><dd id="acct-email"></dd>
+          <dt>Email status</dt><dd id="acct-confirmed"></dd>
+          <dt>Member since</dt><dd id="acct-since"></dd>
+        </dl>
+        <form class="contact acct-form acct-rename" id="acct-rename">
+          <label for="p-name">Change name<input id="p-name" name="name" autocomplete="name" required></label>
+          <button class="btn" type="submit">Save name</button>
+        </form>
+        <button class="btn" id="acct-logout">Log out</button>
+      </div>
+      <p class="ok" id="acct-msg" aria-live="polite"></p>
     </div>
-
-    <div class="filter-section"><b>Regional</b>
-        <label><input type="checkbox" class="filter-check" value="indonesia"> Indonesia</label>
-        <label><input type="checkbox" class="filter-check" value="luar"> Luar Negeri</label>
+    <div class="acct-wish" id="wishlist" data-acct-view="profile" hidden>
+      <h2>My wishlist <span class="muted small" id="acct-wish-count"></span></h2>
+      <div class="grid" id="acct-wish"></div>
     </div>
+  </div>
+</div></section>
 
-    <button class="clear-btn" id="clearFilter">Clear Filter</button>
-</div>
+<!-- ================= CONTACT ================= -->
+<section data-page="contact" hidden><div class="wrap band two-col">
+  <div>
+    <h1>Contact us</h1>
+    <p class="muted">Know a roastery we haven't logged yet, or want your coffee cupped for the journal? Tell us.</p>
+    <p>Jl. Kopi Nusantara No. 12, Bandung<br>WhatsApp: +62 812-0000-0000<br>hello@example.com</p>
+    <p class="muted small">Sample contact details.</p>
+  </div>
+  <form class="contact" id="contact-form">
+    <label for="c-name">Name<input id="c-name" name="name" required></label>
+    <label for="c-email">Email<input id="c-email" name="email" type="email" required></label>
+    <label for="c-topic">Topic
+      <select id="c-topic" name="topic"><option>Suggest a roastery</option><option>Suggest a bean</option><option>Correction</option><option>Other</option></select></label>
+    <label for="c-msg">Message<textarea id="c-msg" name="message" rows="5" required></textarea></label>
+    <button class="btn btn-dark" type="submit">Send message</button>
+    <p class="ok" id="contact-note" hidden>Thanks. This prototype does not send messages yet.</p>
+  </form>
+</div></section>
 
-<!-- ========== TOP NAVBAR ========== -->
-<div class="top-nav">
-    <div class="top-nav-left">
-        
-    </div>
-    <div class="top-nav-right">
-        <a href="home.html">Home</a>
-        <a href="index.html">Our Beans</a>
-        <a href="roastery.html">Roastery</a>
-        <a href="contact.html">Contact Us</a>
-    </div>
-</div>
+</main>
 
+<footer><div class="wrap">
+  <div><img src="assets/logo.png" alt="CoffeeLog"></div>
+  <nav class="foot-links"><a href="#home">Home</a><a href="#roastery">Roastery</a><a href="#beans">Beans</a><a href="#glossary">Glossary</a><a href="#contact">Contact Us</a></nav>
+  <div>© 2026 CoffeeLog · Indonesian coffee journal · Prototype with sample data</div>
+</div></footer>
 
-<!-- ========== NAVBAR ========== -->
-<div class="nav">
-    <a href="home.html">
-        <img src="assets/products/logo.png" alt="Coffee Logo" style="height:32px;">
-    </a>
-    <div class="nav-right">
-        <a href="Daftar.html">Daftar</a>
-        <a href="Login.html">Login</a>
-    </div>
-</div>
+<dialog id="modal" aria-labelledby="modal-title">
+  <button id="close-modal" aria-label="Close">×</button>
+  <div id="modal-content"></div>
+</dialog>
 
-
-<!-- ========== BANNER IMAGE ========== -->
-<div class="image-bar">
-    <img src="assets/products/banner beans.jpg" alt="Banner">
-</div>
-
-<!-- ========== TOOLBAR ========== -->
-<div class="top-tools">
-    <div class="left-tools">
-        <button class="filter-btn">☰ FILTER</button>
-        <button class="toggle-btn" id="toggleView">Compact View</button>
-    </div>
-
-    <div class="sort-box">
-        <select>
-            <option>Berdasarkan tanggal, baru ke lama</option>
-            <option>Harga terendah</option>
-            <option>Harga tertinggi</option>
-        </select>
-    </div>
-</div>
-
-<!-- ========== PRODUCT LIST ========== -->
-<div id="product-list"></div>
-
-<!-- ========== PAGINATION ========== -->
-<div class="pagination">
-    <button id="prevPage">←</button>
-    <div id="pageNumber"></div>
-    <button id="nextPage">→</button>
-</div>
-
-<!-- ============================
-     JAVASCRIPT + SORT INTEGRATED
-============================ -->
-<script>
-// Shortcuts
-const qs  = s => document.querySelector(s);
-const qsa = s => [...document.querySelectorAll(s)];
-
-// Product dataset + added DATE
-const products = [
-    {
-        title: "Tanzania Shiviwaka",
-        old: "190.000",
-        price: "162.500",
-        date: "2025-01-14",
-        image: "assets/products/tanzania.jpg",
-        tags: ["arabica", "manual", "floral", "luar"]
-    },
-    {
-        title: "Kenya PB Muchagara",
-        old: "345.000",
-        price: "280.000",
-        date: "2025-01-22",
-        image: "assets/products/kenya.jpg",
-        tags: ["arabica", "manual", "fruity", "luar"]
-    },
-    {
-        title: "Ethiopia Guji Natural",
-        old: "260.000",
-        price: "199.000",
-        date: "2024-12-20",
-        image: "assets/products/ethiopia.jpg",
-        tags: ["arabica", "espresso", "floral", "luar"]
-    },
-    {
-        title: "Colombia El Vergel",
-        old: "310.000",
-        price: "250.000",
-        date: "2025-01-07",
-        image: "assets/products/colombia.jpg",
-        tags: ["blend", "espresso", "nutty", "luar"]
-    },
-    {
-        title: "Panama Don Pachi",
-        old: "650.000",
-        price: "520.000",
-        date: "2025-02-01",
-        image: "assets/products/panama.jpg",
-        tags: ["arabica", "manual", "fruity", "luar"]
-    },
-    {
-        title: "Honduras Los Lajones",
-        old: "225.000",
-        price: "180.000",
-        date: "2025-01-11",
-        image: "assets/products/honduras.jpg",
-        tags: ["arabica", "manual", "nutty", "luar"]
-    },
-    {
-        title: "Costa Rica Tarrazu",
-        old: "240.000",
-        price: "210.000",
-        date: "2025-01-04",
-        image: "assets/products/costarica.jpg",
-        tags: ["arabica", "manual", "floral", "luar"]
-    },
-    {
-        title: "Guatemala Huehuetenango",
-        old: "275.000",
-        price: "230.000",
-        date: "2024-12-28",
-        image: "assets/products/guatemala.jpg",
-        tags: ["arabica", "espresso", "nutty", "luar"]
-    },
-    {
-        title: "Brazil Cerrado",
-        old: "180.000",
-        price: "150.000",
-        date: "2025-01-02",
-        image: "assets/products/brazil.jpg",
-        tags: ["blend", "manual", "nutty", "indonesia"]
-    }
-];
-
-let filtered = [...products];
-let page = 1;
-let compact = false;
-const perPage = 3;
-
-/* ============================
-   SIDEBAR CONTROLS
-============================ */
-function openSidebar() {
-    qs("#filter-sidebar").classList.add("active");
-    qs("#sidebar-overlay").classList.add("active");
-    document.body.classList.add("sidebar-open");
-}
-
-function closeSidebar() {
-    qs("#filter-sidebar").classList.remove("active");
-    qs("#sidebar-overlay").classList.remove("active");
-    document.body.classList.remove("sidebar-open");
-}
-
-qs(".filter-btn").onclick = openSidebar;
-qs("#closeSidebar").onclick = closeSidebar;
-qs("#sidebar-overlay").onclick = closeSidebar;
-
-// Close if clicking outside
-document.addEventListener("click", e => {
-    const sidebar = qs("#filter-sidebar");
-    const btn = qs(".filter-btn");
-    if (!sidebar.contains(e.target) && !btn.contains(e.target) && sidebar.classList.contains("active")) {
-        closeSidebar();
-    }
-});
-
-/* ============================
-   FILTERING
-============================ */
-function applyFilters() {
-    const selected = qsa(".filter-check:checked").map(c => c.value);
-    filtered = selected.length
-        ? products.filter(p => selected.every(t => p.tags.includes(t)))
-        : [...products];
-
-    applySort();
-}
-
-qsa(".filter-check").forEach(c => c.onchange = () => {
-    applyFilters();
-    closeSidebar();
-});
-
-qs("#clearFilter").onclick = () => {
-    qsa(".filter-check").forEach(c => c.checked = false);
-    applyFilters();
-    closeSidebar();
-};
-
-/* ============================
-   SORTING SYSTEM
-============================ */
-qs(".sort-box select").onchange = () => applySort();
-
-function applySort() {
-    const sortVal = qs(".sort-box select").value;
-
-    if (sortVal.includes("tanggal")) {
-        filtered.sort((a,b) => new Date(b.date) - new Date(a.date));
-    }
-    if (sortVal.includes("terendah")) {
-        filtered.sort((a,b) => toNum(a.price) - toNum(b.price));
-    }
-    if (sortVal.includes("tertinggi")) {
-        filtered.sort((a,b) => toNum(b.price) - toNum(a.price));
-    }
-
-    page = 1;
-    render();
-}
-
-function toNum(str) {
-    return Number(str.replace(/\./g,""));
-}
-
-/* ============================
-   RENDER PRODUCTS
-============================ */
-function render() {
-    const listEl = qs("#product-list");
-    listEl.innerHTML = "";
-
-    document.body.classList.toggle("compact", compact);
-
-    const per = compact ? 9 : perPage;
-    const list = filtered.slice((page - 1) * per, page * per);
-
-    list.forEach(p => {
-        const priceNumber = toNum(p.price);
-        const imgSrc = p.image || "assets/products/placeholder.jpg";
-
-        listEl.innerHTML += compact
-            ? `
-            <div class="product-card" data-price="${priceNumber}" data-date="${p.date}">
-                <div class="product-image">
-                    <img src="${imgSrc}" alt="${p.title}">
-                    <div class="sold-out-badge">Sold Out</div>
-                </div>
-                <div class="compact-title">${p.title}</div>
-            </div>
-            `
-            : `
-            <div class="product-card" data-price="${priceNumber}" data-date="${p.date}">
-                <div class="product-image">
-                    <img src="${imgSrc}" alt="${p.title}">
-                    <div class="sold-out-badge">Sold Out</div>
-                </div>
-
-                <div class="product-info">
-                    <div class="product-title">${p.title}</div>
-                    <div>
-                        <span class="price-old">Rp. ${p.old}</span>
-                        <span class="price-new">Rp. ${p.price}</span>
-                    </div>
-
-                    <div class="product-details">
-                        Region: Example<br>
-                        Process: Washed<br>
-                        Varietal: Bourbon<br>
-                        Notes: Chocolate, Citrus<br>
-                        Weight: 250gr
-                    </div>
-
-                    <div class="actions">
-                        <div class="icon-btn">+</div>
-                        <div class="icon-btn">♥</div>
-                        <div class="icon-btn cart-btn">🛒</div>
-                    </div>
-                </div>
-            </div>
-            `;
-    });
-
-    const totalPages = Math.ceil(filtered.length / per);
-    qs("#pageNumber").textContent = `Page ${page} / ${totalPages}`;
-}
-
-
-/* ============================
-   PAGINATION BUTTONS
-============================ */
-qs("#toggleView").onclick = () => {
-    compact = !compact;
-    page = 1;
-    render();
-};
-
-qs("#nextPage").onclick = () => {
-    const max = Math.ceil(filtered.length / (compact ? 9 : perPage));
-    if (page < max) {
-        page++;
-        render();
-    }
-};
-
-qs("#prevPage").onclick = () => {
-    if (page > 1) {
-        page--;
-        render();
-    }
-};
-
-// INITIAL RENDER
-applySort();
-render();
-
-document.addEventListener("click", e => {
-    if (e.target.closest(".cart-btn")) {
-        openCart();
-    }
-});
-
-
-</script>
-
-<!-- CART OVERLAY -->
-<div id="cart-overlay">
-    <div id="cart-container"></div>
-</div>
-
-<link rel="stylesheet" href="assets/cart/cart.css">
-<script src="assets/cart/cart.js"></script>
-
+<!-- Order matters: data, then components, then the app -->
+<script src="js/data/roasteries.js"></script>
+<script src="js/data/beans.js"></script>
+<script src="js/data/glossary.js"></script>
+<script src="js/data/tastes.js"></script>
+<script src="js/components.js"></script>
+<script src="js/vendor/supabase.js"></script>
+<script src="js/config.js"></script>
+<script src="js/account.js"></script>
+<script src="js/app.js"></script>
 </body>
-
 </html>

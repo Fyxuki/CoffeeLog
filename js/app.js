@@ -1,0 +1,246 @@
+/* =====================================================================
+   APP: page routing, the Beans filter dropdown, sorting, the header
+   menu. Reads ROASTERIES, BEANS and GLOSSARY
+   from js/data/ and draws them with components.js. You should not need to edit this
+   file to add roasteries, beans or glossary terms.
+   ===================================================================== */
+{
+  const $ = (s) => document.querySelector(s);
+  const PAGES = ["home", "roastery", "beans", "glossary", "contact", "account"];
+  const unique = (arr) => [...new Set(arr)].sort();
+  const byName = (a, b) => a.name.localeCompare(b.name);
+
+  /* ---------- State (remembered in this browser) ---------- */
+  const EMPTY_FILTERS = () => ({ region: [], taste: [], city: [], process: [], show: [] });
+  const state = {
+    beans: { q: "", filters: EMPTY_FILTERS(), sort: "az" },
+    roastery: { q: "", sort: "az" }
+  };
+  try {
+    const saved = JSON.parse(localStorage.getItem("surya-journal") || "{}");
+    if (saved.beans && saved.beans.sort) state.beans.sort = saved.beans.sort;
+    if (saved.beans && saved.beans.filters) for (const k in state.beans.filters) if (Array.isArray(saved.beans.filters[k])) state.beans.filters[k] = saved.beans.filters[k];
+    if (saved.roastery && saved.roastery.sort) state.roastery.sort = saved.roastery.sort;
+    state.beans.filters.show = state.beans.filters.show.filter((v) => ["cupped", "90"].includes(v));   // drop removed options
+  } catch (e) {}
+  const save = () => { try { localStorage.setItem("surya-journal", JSON.stringify(state)); } catch (e) {} };
+
+  /* ---------- Sorting options ---------- */
+  const BEAN_SORTS = [["az", "Name A–Z"], ["za", "Name Z–A"], ["location", "Roastery location"], ["origin", "Origin island"], ["score", "Highest score"], ["newest", "Recently logged"]];
+  const ROASTERY_SORTS = [["az", "Name A–Z"], ["za", "Name Z–A"], ["location", "Location (city, area)"], ["beans", "Most beans logged"]];
+
+  const beanSorters = {
+    az: byName,
+    za: (a, b) => b.name.localeCompare(a.name),
+    location: (a, b) => (roasteryOf(a).city + roasteryOf(a).area).localeCompare(roasteryOf(b).city + roasteryOf(b).area) || byName(a, b),
+    origin: (a, b) => a.origin.island.localeCompare(b.origin.island) || byName(a, b),
+    score: (a, b) => (b.review?.score || 0) - (a.review?.score || 0) || byName(a, b),
+    newest: (a, b) => b.logged.localeCompare(a.logged)
+  };
+  const roasterySorters = {
+    az: byName,
+    za: (a, b) => b.name.localeCompare(a.name),
+    location: (a, b) => (a.city + a.area).localeCompare(b.city + b.area) || byName(a, b),
+    beans: (a, b) => beansOf(b).length - beansOf(a).length || byName(a, b)
+  };
+
+  /* ---------- Beans "Filters" dropdown ----------
+     One panel with three sections: Origins, Taste, Roastery & process. */
+  const SHOW_OPTIONS = [["cupped", "Only cupped beans"], ["90", "Score 90+"]];
+  const ISLAND_ORDER = ["Sumatra", "Java", "Bali", "Sulawesi", "Flores", "Papua"];
+  const islandRank = (i) => { const n = ISLAND_ORDER.indexOf(i); return n < 0 ? 99 : n; };
+  const tasteOf = (b) => TASTES.filter((t) => b.notes.some((n) => t.words.some((w) => n.toLowerCase().includes(w)))).map((t) => t.id);
+  const SECTIONS = () => [
+    { id: "origin", title: "Origins", groups:
+      unique(BEANS.map((b) => b.origin.island)).sort((a, b) => islandRank(a) - islandRank(b) || a.localeCompare(b)).map((island) => ({
+        key: "region", title: island === "Blend" ? "Blends" : island,
+        options: unique(BEANS.filter((b) => b.origin.island === island).map((b) => b.origin.region))
+          .map((r) => [r, r, `${BEANS.filter((b) => b.origin.region === r).length}`])
+      })) },
+    { id: "taste", title: "Taste", groups: [
+      { key: "taste", title: "Flavour family", options: TASTES.map((t) => [t.id, t.name, t.words.slice(0, 4).join(", ")]) }
+    ] },
+    { id: "more", title: "Roastery & process", groups: [
+      { key: "city", title: "Roastery city", options: unique(ROASTERIES.map((r) => r.city)).map((v) => [v, v]) },
+      { key: "process", title: "Process", options: unique(BEANS.map((b) => b.process)).map((v) => [v, v]) },
+      { key: "show", title: "Show", options: SHOW_OPTIONS }
+    ] }
+  ];
+  const allGroups = () => SECTIONS().flatMap((x) => x.groups);
+  let panelOpen = false;
+  function beanMatches(b, f, q) {
+    const r = roasteryOf(b);
+    const has = (k, v) => !f[k].length || f[k].includes(v);
+    const show = f.show;
+    return has("city", r.city) && has("region", b.origin.region) && has("process", b.process) &&
+      (!f.taste.length || tasteOf(b).some((t) => f.taste.includes(t))) &&
+      (!show.includes("cupped") || !!b.review) &&
+      (!show.includes("90") || (b.review && b.review.score >= 90)) &&
+      (!q || [b.name, r.name, b.origin.region, b.origin.island, b.process, b.variety, ...b.notes].join(" ").toLowerCase().includes(q));
+  }
+
+  /* ---------- HOME ---------- */
+  function renderHome() {
+    const cities = unique(ROASTERIES.map((r) => r.city));
+    const cupped = BEANS.filter((b) => b.review);
+    $("#home-stats").innerHTML = [
+      [ROASTERIES.length, "roasteries"], [BEANS.length, "beans logged"], [cupped.length, "cupped and scored"], [cities.length, "cities: " + cities.join(" & ")]
+    ].map(([n, l]) => `<div class="stat"><b>${esc(n)}</b><span>${l}</span></div>`).join("");
+    const latest = [...BEANS].sort(beanSorters.newest).slice(0, 4);
+    $("#home-beans").innerHTML = latest.map((b) => BeanCard(b, Account.has(b.id))).join("");
+    const featured = [...ROASTERIES].sort(roasterySorters.beans).slice(0, 4);
+    $("#home-roasteries").innerHTML = featured.map(RoasteryCard).join("");
+  }
+
+  /* ---------- BEANS ---------- */
+  function renderToggles() {
+    const btn = $("#filter-toggle"), n = Object.values(state.beans.filters).reduce((t, a) => t + a.length, 0);
+    btn.innerHTML = `Filters${n ? ` (${n})` : ""} <span aria-hidden="true">${panelOpen ? "▴" : "▾"}</span>`;
+    btn.classList.toggle("on", n > 0);
+    btn.setAttribute("aria-expanded", panelOpen);
+    $("#active-filters").innerHTML = ActiveFilters(allGroups(), state.beans.filters);
+  }
+  function renderBeanTools() {
+    renderToggles();
+    if (panelOpen) $("#filter-groups").innerHTML = SECTIONS().map((x) => `<section class="fsec fsec-${x.id}"><h3>${esc(x.title)}</h3>
+      <div class="filter-cols">${x.groups.map((g) => FilterColumn(g, state.beans.filters[g.key])).join("")}</div></section>`).join("");
+    $("#bean-sort").innerHTML = SortSelect("bean-sort-select", BEAN_SORTS, state.beans.sort);
+  }
+  function filteredBeans() {
+    const q = state.beans.q.trim().toLowerCase();
+    return BEANS.filter((b) => beanMatches(b, state.beans.filters, q)).sort(beanSorters[state.beans.sort] || byName);
+  }
+  function renderBeans() {
+    const list = filteredBeans();
+    $("#bean-count").textContent = `${list.length} of ${BEANS.length} beans`;
+    $("#filter-apply").textContent = `Show ${list.length} bean${list.length === 1 ? "" : "s"}`;
+    $("#filter-total").textContent = `${list.length} of ${BEANS.length} beans`;
+    $("#bean-grid").innerHTML = list.length
+      ? list.map((b) => BeanCard(b, Account.has(b.id))).join("")
+      : `<div class="empty">No beans match these filters. <button class="link" data-reset="beans">Clear filters</button></div>`;
+  }
+  function openFilter(open) {
+    panelOpen = !!open;
+    $("#filter-panel").hidden = !panelOpen;
+    renderBeanTools();
+  }
+
+  /* ---------- ROASTERY ---------- */
+  function renderRoasteryTools() {
+    $("#roastery-sort").innerHTML = SortSelect("roastery-sort-select", ROASTERY_SORTS, state.roastery.sort);
+  }
+  function renderRoasteries() {
+    const s = state.roastery, q = s.q.trim().toLowerCase();
+    const list = ROASTERIES.filter((r) => !q || [r.name, r.city, r.area, r.about].join(" ").toLowerCase().includes(q)).sort(roasterySorters[s.sort] || byName);
+    $("#roastery-count").textContent = `${list.length} of ${ROASTERIES.length} roasteries`;
+    if (s.sort === "location") {           // group under a city heading
+      let html = "", last = "";
+      for (const r of list) { if (r.city !== last) { last = r.city; html += `<h3 class="group-head">${esc(r.city)}</h3>`; } html += RoasteryCard(r); }
+      $("#roastery-grid").innerHTML = html;
+    } else {
+      $("#roastery-grid").innerHTML = list.map(RoasteryCard).join("");
+    }
+    if (!list.length) $("#roastery-grid").innerHTML = `<div class="empty">No roasteries match your search.</div>`;
+  }
+
+  /* ---------- GLOSSARY ---------- */
+  function renderGlossary() {
+    const q = $("#glossary-q").value.trim().toLowerCase();
+    const list = [...GLOSSARY].sort((a, b) => a[0].localeCompare(b[0])).filter((g) => !q || (g[0] + " " + g[1]).toLowerCase().includes(q));
+    let html = "", last = "";
+    for (const [term, meaning] of list) {
+      const letter = term[0].toUpperCase();
+      if (letter !== last) { last = letter; html += `<div class="letter">${letter}</div>`; }
+      html += `<div class="term"><b>${esc(term)}</b><span>${esc(meaning)}</span></div>`;
+    }
+    $("#glossary-list").innerHTML = html || `<p class="muted">No term found.</p>`;
+  }
+
+  function renderAll() { renderHome(); renderBeanTools(); renderBeans(); renderRoasteryTools(); renderRoasteries(); save(); }
+
+  /* ---------- Header dropdown (☰ My journal) ---------- */
+  const menuBtn = $("#menu-toggle"), menu = $("#main-menu");
+  function setMenu(open) { menu.hidden = !open; menuBtn.setAttribute("aria-expanded", open); }
+  menuBtn.addEventListener("click", (e) => { e.stopPropagation(); setMenu(menu.hidden); });
+  menu.addEventListener("click", (e) => { if (e.target.closest("a, button")) setMenu(false); });
+
+  /* ---------- Router ---------- */
+  const modal = $("#modal");
+  let basePage = null, openBeanId = null;
+  function showPage(name) {
+    basePage = name;
+    document.querySelectorAll("[data-page]").forEach((p) => (p.hidden = p.dataset.page !== name));
+    document.querySelectorAll("[data-nav]").forEach((a) => a.classList.toggle("active", a.dataset.nav === name));
+    const cur = document.querySelector(`.menu [data-nav="${name}"]`);   // keep the current page link in view on phone
+    if (cur) { const m = cur.parentElement; m.scrollLeft = cur.offsetLeft - m.offsetLeft - 16; }
+    if (name !== "beans") openFilter(false);
+  }
+  function route() {
+    const h = location.hash.slice(1) || "home";
+    if (h.startsWith("bean-")) {
+      const b = BEANS.find((x) => x.id === h.slice(5));
+      if (b) { if (!["beans", "home", "roastery"].includes(basePage)) showPage("beans"); openBeanId = b.id; return openModal(beanDetailHtml(b)); }
+    }
+    if (h.startsWith("roastery-")) {
+      const r = ROASTERIES.find((x) => x.id === h.slice(9));
+      if (r) { showPage("roastery"); openBeanId = null; return openModal(RoasteryDetail(r)); }
+    }
+    if (modal.open) modal.close();
+    if (h === "wishlist") { showPage("account"); return setTimeout(() => { const w = $("#wishlist"); if (!w.hidden) w.scrollIntoView(); }, 30); }
+    showPage(PAGES.includes(h) ? h : "home");
+    scrollTo({ top: 0 });
+  }
+  const beanDetailHtml = (b) => BeanDetail(b, Account.has(b.id));
+  window.addEventListener("account:changed", () => { renderHome(); renderBeans(); if (openBeanId) refreshBeanModal(); });
+  function refreshBeanModal() { const b = BEANS.find((x) => x.id === openBeanId); if (b) $("#modal-content").innerHTML = beanDetailHtml(b); }
+  function openModal(html) {
+    $("#modal-content").innerHTML = html;
+    if (!modal.open) modal.showModal();
+    modal.scrollTop = 0;
+  }
+  modal.addEventListener("close", () => { openBeanId = null; if (location.hash.slice(1) !== basePage) history.replaceState(null, "", "#" + basePage); });
+  modal.addEventListener("click", (e) => { if (e.target === modal) modal.close(); });
+  addEventListener("hashchange", route);
+
+  /* ---------- Events ---------- */
+  document.addEventListener("click", (e) => {
+    // close dropdowns when clicking elsewhere
+    if (!e.target.closest("#main-menu, #menu-toggle")) setMenu(false);
+    if (panelOpen && !e.target.closest("#filter-panel, #filter-toggle")) openFilter(false);
+
+    const t = e.target.closest("button");
+    if (!t) return;
+    if (t.id === "close-modal") return modal.close();
+    if (t.id === "filter-toggle") return openFilter(!panelOpen);
+    if (t.id === "filter-apply" || t.id === "filter-close") return openFilter(false);
+    if (t.dataset.reset === "beans" || t.id === "filter-clear") {
+      state.beans.filters = EMPTY_FILTERS(); state.beans.q = ""; $("#bean-q").value = "";
+      return renderAll();
+    }
+    if (t.dataset.unfilter) {                  // × on an active-filter tag
+      const [key, v] = [t.dataset.unfilter, t.dataset.v];
+      state.beans.filters[key] = state.beans.filters[key].filter((x) => x !== v);
+      return renderAll();
+    }
+  });
+  document.addEventListener("change", (e) => {
+    const c = e.target;
+    if (c.dataset.filter) {                    // checkbox in the Filter dropdown
+      const arr = state.beans.filters[c.dataset.filter];
+      state.beans.filters[c.dataset.filter] = c.checked ? [...arr, c.value] : arr.filter((v) => v !== c.value);
+      renderToggles(); renderBeans(); save();
+    }
+    if (c.id === "bean-sort-select") { state.beans.sort = c.value; renderAll(); }
+    if (c.id === "roastery-sort-select") { state.roastery.sort = c.value; renderAll(); }
+  });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") { setMenu(false); openFilter(false); } });
+  $("#bean-q").addEventListener("input", (e) => { state.beans.q = e.target.value; renderBeans(); });
+  $("#roastery-q").addEventListener("input", (e) => { state.roastery.q = e.target.value; renderRoasteries(); });
+  $("#glossary-q").addEventListener("input", renderGlossary);
+  $("#contact-form").addEventListener("submit", (e) => { e.preventDefault(); $("#contact-note").hidden = false; e.target.reset(); });
+
+  Account.init();
+  renderAll();
+  renderGlossary();
+  route();
+}

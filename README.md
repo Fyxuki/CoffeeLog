@@ -1,0 +1,53 @@
+# CoffeeLog
+
+A journal of Indonesian specialty coffee: roasteries and the beans they roast, starting with Bandung and Jakarta. Plain HTML, CSS and JavaScript, no build step.
+
+## Deploy on GitHub Pages
+1. Create a repository on GitHub and upload everything in this folder (keep the folder structure; `index.html` must be at the top level).
+2. In the repository go to **Settings → Pages**, set **Source** to "Deploy from a branch", pick `main` and `/ (root)`, and save.
+3. After a minute the site is live at `https://<your-username>.github.io/<repository-name>/`.
+
+## Folder structure
+```
+index.html              page structure (Home, Roastery, Beans, Glossary, Contact Us)
+css/styles.css          all styling; colours and type sizes are at the top
+js/data/roasteries.js   ROASTERIES list  ← add roasteries here
+js/data/beans.js        BEANS list       ← add beans here
+js/data/glossary.js     GLOSSARY terms   ← add terms here
+js/data/tastes.js       TASTES families  ← Taste dropdown on Beans (matched to bean notes)
+js/components.js        reusable card / detail components
+js/app.js               page switching, filters, sorting
+js/account.js           log in / sign up / wishlist (Supabase)
+js/config.js            your Supabase URL + anon key  ← fill in
+js/vendor/supabase.js   Supabase client library (MIT), served from this site
+supabase-setup.sql      wishlist table + privacy rules, run once in Supabase
+assets/beans/           Beans-1.jpg, Beans-2.jpg, …   bean thumbnails
+assets/roastery/        Roastery-1.jpg, Roastery-2.jpg, … roastery thumbnails
+assets/logo.png, assets/banner-beans.jpg
+```
+
+## Adding a bean
+1. Save the photo as `assets/beans/Beans-23.jpg` (next free number). Portrait 4:5 works best.
+2. In `js/data/beans.js` copy one `{ ... }` block, change the values and set `image: "assets/beans/Beans-23.jpg"`.
+
+## Adding a roastery
+1. Save the photo as `assets/roastery/Roastery-17.jpg`. Landscape 16:10 works best.
+2. In `js/data/roasteries.js` copy one line, change the values and set `image: "assets/roastery/Roastery-17.jpg"`.
+
+All roasteries, beans and scores in this version are sample data.
+
+## Beans filters
+
+The Beans page has one **Filters** dropdown with three sections: Origins (regions grouped by island), Taste (flavour families from `js/data/tastes.js`) and Roastery & process (city, process, show).
+
+## Accounts and wishlist (Supabase)
+
+Visitors can create an account, log in and save beans to a wishlist. Accounts are stored by [Supabase](https://supabase.com) (passwords are hashed by Supabase; this site never stores them).
+
+1. Create a free project at supabase.com.
+2. **SQL Editor → New query**: paste all of `supabase-setup.sql` and press Run.
+3. **Authentication → URL Configuration**: set *Site URL* to your GitHub Pages address (for example `https://yourname.github.io/coffeelog/`) and add the same address under *Redirect URLs*. Email confirm and password-reset links come back here.
+4. **Project Settings → API**: copy the *Project URL* and the *anon public* key into `js/config.js`. Never use the `service_role` / secret key in the website.
+5. Upload the site again. The Menu now shows **Log in / Sign up**.
+
+Note: free Supabase projects pause after about a week without visits; wake it from the Supabase dashboard. Accounts don't work inside the Claude artifact preview (it blocks outside connections); they work on GitHub Pages.

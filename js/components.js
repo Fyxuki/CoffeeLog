@@ -1,0 +1,170 @@
+/* =====================================================================
+   UI COMPONENTS
+   Small functions that turn data into HTML. They never change data;
+   app.js decides what to show and when. Change a component here and
+   every page that uses it updates.
+   ===================================================================== */
+
+/* ---------- Helpers ---------- */
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) =>
+  ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const rupiah = (n) => (n ? "Rp " + Number(n).toLocaleString("id-ID") : "—");
+const roasteryOf = (bean) => ROASTERIES.find((r) => r.id === bean.roastery) || { name: "Unknown roastery", city: "—", area: "" };
+const beansOf = (roastery) => BEANS.filter((b) => b.roastery === roastery.id);
+const scoreLabel = (s) => (s >= 94 ? "Exceptional" : s >= 90 ? "Outstanding" : s >= 87 ? "Very good" : "Good");
+const formatDate = (d) => { const [y, m, day] = d.split("-").map(Number); return new Date(y, m - 1, day).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }); };
+const initials = (name) => name.split(/\s+/).filter((w) => /^[A-Za-z]/.test(w)).slice(0, 2).map((w) => w[0]).join("").toUpperCase();
+
+const ATTRS = [["aroma", "Aroma"], ["acidity", "Acidity"], ["body", "Body"], ["flavor", "Flavor"], ["aftertaste", "Aftertaste"]];
+
+/* ---------- Image placeholders (shown when image is null) ---------- */
+/* A coffee bag drawn in SVG, with the bean name printed on it */
+function BagPlaceholder(name) {
+  return `<div class="ph ph-bag" aria-hidden="true">
+    <svg viewBox="0 0 120 150" class="bag">
+      <path d="M28 22h64l6 122H22z" fill="#c9a57c"/>
+      <path d="M28 22h64l1 14H27z" fill="#b48e66"/>
+      <path d="M60 22h32l6 122H62z" fill="#000" opacity=".08"/>
+      <rect x="36" y="62" width="48" height="44" fill="#f6efe7"/>
+      <path d="M60 70c-7 5-7 21 0 26M60 70c7 5 7 21 0 26" stroke="#3f1f10" stroke-width="3" fill="none"/>
+    </svg>
+    <span class="ph-name">${esc(name)}</span>
+  </div>`;
+}
+/* A storefront drawn in SVG, with the roastery initials on the sign */
+function ShopPlaceholder(name) {
+  return `<div class="ph ph-shop" aria-hidden="true">
+    <svg viewBox="0 0 160 110" class="shop">
+      <rect x="20" y="34" width="120" height="70" fill="#f1e6da"/>
+      <path d="M14 34h132l-8-20H22z" fill="#3f1f10"/>
+      <path d="M14 34h132v8c-7 6-15 6-22 0-7 6-15 6-22 0-7 6-15 6-22 0-7 6-15 6-22 0-7 6-15 6-22 0-7 6-15 6-22 0z" fill="#c0392b"/>
+      <rect x="34" y="56" width="40" height="30" fill="#d9c4ae"/><rect x="94" y="56" width="26" height="48" fill="#5a3a28"/>
+      <text x="54" y="77" text-anchor="middle" font-size="15" font-weight="600" fill="#3f1f10" font-family="Inter Tight,Helvetica,Arial,sans-serif">${esc(initials(name))}</text>
+    </svg>
+  </div>`;
+}
+const BeanImage = (b) => (b.image ? `<img src="${esc(b.image)}" alt="${esc(b.name)}" loading="lazy">` : BagPlaceholder(b.name));
+const RoasteryImage = (r) => (r.image ? `<img src="${esc(r.image)}" alt="${esc(r.name)}" loading="lazy">` : ShopPlaceholder(r.name));
+
+/* ---------- Score badge ---------- */
+function ScoreBadge(review, size = "") {
+  if (!review) return `<div class="score score-none ${size}" title="Not cupped yet"><span>Not<br>cupped</span></div>`;
+  return `<div class="score ${size}" title="${scoreLabel(review.score)}"><b>${review.score}</b><span>pts</span></div>`;
+}
+
+/* ---------- Five attribute bars ---------- */
+function RatingBars(review) {
+  if (!review) return `<p class="muted">Not cupped yet.</p>`;
+  return `<div class="bars">${ATTRS.map(([k, label]) => `
+    <div class="bar-row"><span>${label}</span><i><b style="width:${review[k] * 10}%"></b></i><em>${review[k]}</em></div>`).join("")}</div>`;
+}
+
+/* ---------- Wishlist button (needs an account) ---------- */
+function WishButton(id, on, extra = "") {
+  return `<button class="btn ${on ? "btn-on" : ""} ${extra}" data-wish="${esc(id)}" aria-pressed="${on}">
+    ${on ? "♥ In wishlist" : "♡ Add to wishlist"}</button>`;
+}
+
+function BeanCard(b, wished = false) {
+  const r = roasteryOf(b);
+  return `<article class="card">
+    <a class="card-img" href="#bean-${esc(b.id)}" aria-label="${esc(b.name)}">${BeanImage(b)}${ScoreBadge(b.review)}</a>
+    <div class="card-body">
+      <a class="card-title" href="#bean-${esc(b.id)}">${esc(b.name)}</a>
+      <div class="muted small">${esc(r.name)} · ${esc(r.city)}</div>
+      <div class="tags"><span class="tag">${esc(b.origin.region)}${b.origin.island !== "Blend" ? ", " + esc(b.origin.island) : ""}</span><span class="tag tag-p">${esc(b.process)}</span></div>
+      ${WishButton(b.id, wished, "btn-sm")}
+    </div>
+  </article>`;
+}
+
+/* ---------- Roastery card (grid) ---------- */
+function RoasteryCard(r) {
+  const n = beansOf(r).length;
+  return `<a class="card card-link" href="#roastery-${esc(r.id)}">
+    <div class="card-img card-img-wide">${RoasteryImage(r)}</div>
+    <div class="card-body">
+      <span class="card-title">${esc(r.name)}</span>
+      <div class="muted small">${esc(r.area)}, ${esc(r.city)} · since ${r.since}</div>
+      <div class="small">${n} bean${n === 1 ? "" : "s"} logged</div>
+    </div>
+  </a>`;
+}
+
+/* ---------- Toolbar pieces ---------- */
+/* One column of checkboxes inside the Beans "Filter" dropdown */
+function FilterColumn(group, selected) {
+  return `<fieldset class="filter-col"><legend>${esc(group.title)}</legend>
+    ${group.options.map(([v, label, hint]) => `
+      <label><input type="checkbox" data-filter="${group.key}" value="${esc(v)}" ${selected.includes(v) ? "checked" : ""}>
+        <span>${esc(label)}${hint ? ` <small>${esc(hint)}</small>` : ""}</span></label>`).join("")}
+  </fieldset>`;
+}
+/* Small tags under the toolbar showing which filters are on.
+   Several groups may share one key (Origins has a column per island). */
+function ActiveFilters(groups, filters) {
+  const tags = [];
+  for (const key of [...new Set(groups.map((g) => g.key))]) {
+    const options = groups.filter((g) => g.key === key).flatMap((g) => g.options);
+    for (const v of filters[key] || []) {
+      const label = (options.find((o) => o[0] === v) || [v, v])[1];
+      tags.push(`<button class="active-tag" data-unfilter="${key}" data-v="${esc(v)}" aria-label="Remove filter ${esc(label)}">${esc(label)} ×</button>`);
+    }
+  }
+  return tags.length ? tags.join("") + `<button class="link" id="filter-clear">Clear all</button>` : "";
+}
+function SortSelect(id, options, value) {
+  return `<label class="sort"><span class="chip-label">Sort</span><select id="${id}">${options.map(([v, l]) =>
+    `<option value="${v}" ${v === value ? "selected" : ""}>${esc(l)}</option>`).join("")}</select></label>`;
+}
+
+/* ---------- Bean detail (modal) ---------- */
+function BeanDetail(b, wished = false) {
+  const r = roasteryOf(b), rv = b.review;
+  const [bean, ground] = rv ? rv.agtron.split("/").map(Number) : [0, 0];
+  const pos = (v) => Math.max(0, Math.min(100, ((v - 25) / 70) * 100)); // Agtron scale 25 (dark) – 95 (light)
+  return `<div class="detail">
+    <div class="detail-img">${BeanImage(b)}${ScoreBadge(rv, "lg")}</div>
+    <div class="detail-body">
+      <a class="muted small" href="#roastery-${esc(b.roastery)}">${esc(r.name)} · ${esc(r.area)}, ${esc(r.city)} →</a>
+      <h2 id="modal-title">${esc(b.name)}</h2>
+      ${rv ? `<p class="verdict">${rv.score} points · ${scoreLabel(rv.score)}</p>` : `<p class="muted">Not cupped yet</p>`}
+      <div class="facts">
+        <div><span>Origin</span>${esc(b.origin.region)}${b.origin.island !== "Blend" ? ", " + esc(b.origin.island) : ""}</div>
+        <div><span>Process</span>${esc(b.process)}</div>
+        <div><span>Variety</span>${esc(b.variety)}</div>
+        <div><span>Roast level</span>${esc(b.roast)}</div>
+        <div><span>Bag</span>${b.weight} g · ${rupiah(b.price)}</div>
+        <div><span>Logged</span>${formatDate(b.logged)}</div>
+      </div>
+      <div><h3>Roaster's notes</h3><p>${b.notes.map(esc).join(", ")}</p></div>
+      ${rv ? `
+      <div><h3>Cupping scores</h3>${RatingBars(rv)}</div>
+      <div><h3>Roast colour (Agtron)</h3>
+        <div class="agtron"><u style="left:${pos(bean)}%">Bean ${bean}</u><u class="dn" style="left:${pos(ground)}%">Ground ${ground}</u></div>
+        <div class="agtron-scale"><span>Darker</span><span>Lighter</span></div></div>
+      <div><h3>Blind assessment</h3><p>${esc(rv.blind)}</p></div>
+      <div><h3>Bottom line</h3><p>${esc(rv.bottomLine)}</p></div>` : ""}
+      <div class="actions">${WishButton(b.id, wished)}</div>
+    </div>
+  </div>`;
+}
+
+/* ---------- Roastery detail (modal) ---------- */
+function RoasteryDetail(r) {
+  const list = beansOf(r);
+  return `<div class="detail detail-roastery">
+    <div class="detail-img">${RoasteryImage(r)}</div>
+    <div class="detail-body">
+      <span class="muted small">${esc(r.area)}, ${esc(r.city)} · since ${r.since}</span>
+      <h2 id="modal-title">${esc(r.name)}</h2>
+      <p>${esc(r.about)}</p>
+      <h3>Beans logged (${list.length})</h3>
+      ${list.length ? `<div class="mini-list">${list.map((b) => `
+        <a href="#bean-${esc(b.id)}" class="mini">
+          <span class="mini-img">${BeanImage(b)}</span>
+          <span><b>${esc(b.name)}</b><br><span class="muted small">${esc(b.process)} · ${b.review ? b.review.score + " pts" : "not cupped"}</span></span>
+        </a>`).join("")}</div>` : `<p class="muted">No beans logged yet.</p>`}
+    </div>
+  </div>`;
+}
