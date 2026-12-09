@@ -1,232 +1,64 @@
 /* =====================================================================
-   BEANS (the coffee journal)
+   BEANS (one entry per listing; each bag size is its own entry)
    ---------------------------------------------------------------------
-   Edit this file to add, remove or change coffees.
-
-   HOW TO ADD A BEAN
-   1. Copy one { ... } block below and paste it at the end of the list.
-   2. Give it a unique `id` and set `roastery` to an id from
-      roasteries.js. The bean then shows the roastery's city and links
-      to its page automatically.
-   3. Photo: put it in assets/beans/ named Beans-<next number>.jpg and
-      set image to its path. Leave image: null to show a drawn placeholder.
-   4. Not cupped yet? Set review: null.
+   Source: the person's catalogue spreadsheet (Roastery_Bean_Catalog1.xlsx),
+   from each roastery's official Tokopedia store, checked 9 Dec 2026.
+   Prices are as shown that day (often a promo); normalPrice is the
+   crossed-out price. null = the listing does not state that field.
 
    FIELDS
-   id          unique text, used in links (#bean-<id>)
-   name        coffee name
-   roastery    roastery id (see roasteries.js)
-   origin      { region, island }   island is used for the Origin filter
-   process     Washed | Natural | Honey | Wet-hulled | Anaerobic natural | Blend
-   variety     tree variety
-   roast       Light | Medium-light | Medium | Medium-dark | Dark
-   notes       tasting notes from the bag
-   weight      grams;  price: Rupiah when logged (optional, can be null)
-   logged      date added to the journal, "YYYY-MM-DD"
-   image       path or null
-   review      { score 0-100, aroma, acidity, body, flavor, aftertaste (1-10),
-                 agtron "bean/ground", blind, bottomLine }  or null
-
-   All entries below are SAMPLE data.
+   id, name, roastery (id from roasteries.js), category,
+   origin { text, island }   island groups the Origins filter
+   process, processGroups    processGroups feeds the Process filter
+   variety, roast, size, price, normalPrice (IDR), notes (roaster's notes),
+   altitude, source, link (shop listing), checked ("YYYY-MM-DD"),
+   image   the photo, named "Bean Name - Bag Weight.jpg" in assets/beans/
+           (as in the spreadsheet's Image File Name, without the roastery part).
+           If it's missing the page tries imageAlts (.jpeg, .png, and the full
+           spreadsheet name), then draws a placeholder bag. null = placeholder.
+   review  null = not cupped yet; or { score, aroma, acidity, body, flavor,
+           aftertaste, agtron "bean/ground", blind, bottomLine }
    ===================================================================== */
 
 const BEANS = [
-  {
-    id: "gayo-wine-anaerobic", name: "Gayo Wine Anaerobic", roastery: "arunika",
-    origin: { region: "Gayo Highlands", island: "Sumatra" },
-    process: "Anaerobic natural", variety: "Ateng Super, Tim Tim", roast: "Light",
-    notes: ["Red grape", "Cacao nib", "Clove"], weight: 200, price: 185000, logged: "2026-11-28",
-    image: "assets/beans/Beans-1.jpg",
-    review: { score: 93, aroma: 9, acidity: 9, body: 8, flavor: 9, aftertaste: 8, agtron: "62/80",
-      blind: "Ripe red grape, cacao nib and a hint of clove. Juicy, wine-toned acidity; plush, syrupy body. Long grape and cacao finish.",
-      bottomLine: "A fruit-forward Gayo for drinkers who like ferment-driven cups, kept clean." }
-  },
-  {
-    id: "kintamani-natural", name: "Kintamani Natural", roastery: "cikini-sangrai",
-    origin: { region: "Kintamani", island: "Bali" },
-    process: "Natural", variety: "S795, Kopyol", roast: "Medium-light",
-    notes: ["Mandarin", "Rum raisin", "Cocoa"], weight: 250, price: 160000, logged: "2026-11-15",
-    image: "assets/beans/Beans-2.jpg",
-    review: { score: 92, aroma: 9, acidity: 8, body: 9, flavor: 9, aftertaste: 8, agtron: "60/78",
-      blind: "Mandarin, rum raisin and cocoa. Sweet citrus acidity; full, round body. Long, sweet orange-peel finish.",
-      bottomLine: "Bright citrus and deep sweetness; works as filter or espresso." }
-  },
-  {
-    id: "toraja-sapan-washed", name: "Toraja Sapan Washed", roastery: "seduh-timur",
-    origin: { region: "Toraja", island: "Sulawesi" },
-    process: "Washed", variety: "S795, Typica", roast: "Medium",
-    notes: ["Red apple", "Caramel", "Clove"], weight: 200, price: 140000, logged: "2026-10-30",
-    image: "assets/beans/Beans-3.jpg",
-    review: { score: 91, aroma: 9, acidity: 8, body: 8, flavor: 9, aftertaste: 8, agtron: "56/72",
-      blind: "Red apple, caramel and clove. Crisp, sweet acidity; smooth body. Caramel finish with a hint of spice.",
-      bottomLine: "An elegant, spice-toned Sulawesi coffee." }
-  },
-  {
-    id: "puntang-natural", name: "Puntang Natural", roastery: "kopi-lereng",
-    origin: { region: "Mount Puntang", island: "Java" },
-    process: "Natural", variety: "Typica, Lini S", roast: "Light",
-    notes: ["Strawberry jam", "Jasmine", "Dark chocolate"], weight: 200, price: 165000, logged: "2026-11-20",
-    image: "assets/beans/Beans-4.jpg",
-    review: { score: 92, aroma: 9, acidity: 9, body: 8, flavor: 9, aftertaste: 8, agtron: "64/82",
-      blind: "Strawberry jam, jasmine and dark chocolate. Lively berry acidity; satiny body. Chocolate and berry linger together.",
-      bottomLine: "A showpiece natural from West Java." }
-  },
-  {
-    id: "malabar-washed", name: "Malabar Washed", roastery: "kopi-lereng",
-    origin: { region: "Mount Malabar", island: "Java" },
-    process: "Washed", variety: "Lini S 795, Typica", roast: "Medium-light",
-    notes: ["Toasted almond", "Orange peel", "Milk chocolate"], weight: 200, price: 105000, logged: "2026-09-12",
-    image: "assets/beans/Beans-5.jpg",
-    review: { score: 88, aroma: 8, acidity: 8, body: 7, flavor: 8, aftertaste: 7, agtron: "57/73",
-      blind: "Toasted almond, orange peel and milk chocolate. Crisp acidity; light body. Nutty finish that fades fairly quickly.",
-      bottomLine: "A friendly everyday washed Java." }
-  },
-  {
-    id: "pangalengan-honey", name: "Pangalengan Yellow Honey", roastery: "ciumbuleuit-lab",
-    origin: { region: "Pangalengan", island: "Java" },
-    process: "Honey", variety: "Sigarar Utang", roast: "Light",
-    notes: ["Pear", "Palm sugar", "Lemongrass"], weight: 150, price: 120000, logged: "2026-11-02",
-    image: "assets/beans/Beans-6.jpg",
-    review: { score: 90, aroma: 9, acidity: 8, body: 8, flavor: 9, aftertaste: 8, agtron: "61/78",
-      blind: "Pear, palm sugar and lemongrass. Gentle, sweet acidity; creamy body. Clean palm-sugar finish.",
-      bottomLine: "Sweet, tidy and easy to brew." }
-  },
-  {
-    id: "braga-house-blend", name: "Braga House Blend", roastery: "sangrai-braga",
-    origin: { region: "Gayo + Preanger", island: "Blend" },
-    process: "Blend", variety: "Various", roast: "Medium-dark",
-    notes: ["Cocoa", "Toffee", "Walnut"], weight: 250, price: 95000, logged: "2026-08-21",
-    image: "assets/beans/Beans-7.jpg", review: null
-  },
-  {
-    id: "lembang-typica", name: "Lembang Typica", roastery: "rumah-seduh",
-    origin: { region: "Lembang", island: "Java" },
-    process: "Washed", variety: "Typica", roast: "Light",
-    notes: ["Black tea", "Peach", "Honey"], weight: 150, price: 130000, logged: "2026-10-18",
-    image: "assets/beans/Beans-8.jpg",
-    review: { score: 89, aroma: 8, acidity: 8, body: 8, flavor: 9, aftertaste: 8, agtron: "63/80",
-      blind: "Black tea, peach and honey. Delicate acidity; silky body. Clean, sweet finish.",
-      bottomLine: "Quiet and refined." }
-  },
-  {
-    id: "sidikalang-mandheling", name: "Sidikalang Mandheling", roastery: "sangkuriang",
-    origin: { region: "Sidikalang", island: "Sumatra" },
-    process: "Wet-hulled", variety: "Sigarar Utang, Typica", roast: "Medium-dark",
-    notes: ["Dark chocolate", "Cedar", "Sweet herbs"], weight: 250, price: 115000, logged: "2026-08-08",
-    image: "assets/beans/Beans-9.jpg",
-    review: { score: 88, aroma: 8, acidity: 7, body: 9, flavor: 8, aftertaste: 8, agtron: "48/62",
-      blind: "Dark chocolate, cedar and sweet herbs. Low acidity; heavy, syrupy body. Long cocoa finish.",
-      bottomLine: "What many people picture when they hear Sumatra." }
-  },
-  {
-    id: "arka-espresso", name: "Arka Espresso No. 3", roastery: "arka-roastworks",
-    origin: { region: "Bali + Toraja", island: "Blend" },
-    process: "Blend", variety: "Various", roast: "Medium",
-    notes: ["Caramel", "Orange zest", "Cocoa"], weight: 250, price: 110000, logged: "2026-07-30",
-    image: "assets/beans/Beans-10.jpg", review: null
-  },
-  {
-    id: "halimun-cikajang", name: "Cikajang Natural", roastery: "halimun-coffee",
-    origin: { region: "Cikajang, Garut", island: "Java" },
-    process: "Natural", variety: "Lini S, Abyssinia", roast: "Light",
-    notes: ["Blueberry", "Rose", "Cacao"], weight: 150, price: 140000, logged: "2026-11-25",
-    image: "assets/beans/Beans-11.jpg", review: null
-  },
-  {
-    id: "pasundan-kerinci", name: "Kerinci Red Honey", roastery: "pasundan-kiln",
-    origin: { region: "Kerinci", island: "Sumatra" },
-    process: "Honey", variety: "Andungsari", roast: "Medium-light",
-    notes: ["Dried apricot", "Honeycomb", "Cardamom"], weight: 200, price: 125000, logged: "2026-10-05",
-    image: "assets/beans/Beans-12.jpg",
-    review: { score: 90, aroma: 9, acidity: 8, body: 9, flavor: 9, aftertaste: 7, agtron: "60/77",
-      blind: "Dried apricot, honeycomb and cardamom. Round, sweet-tart acidity; creamy body. Spice-toned finish.",
-      bottomLine: "Sweet and spicy, lovely iced." }
-  },
-  {
-    id: "wamena-baliem", name: "Wamena Baliem Washed", roastery: "arunika",
-    origin: { region: "Wamena", island: "Papua" },
-    process: "Washed", variety: "Typica", roast: "Light",
-    notes: ["Peach", "Vanilla", "Black tea"], weight: 200, price: 175000, logged: "2026-11-10",
-    image: "assets/beans/Beans-13.jpg",
-    review: { score: 92, aroma: 9, acidity: 8, body: 8, flavor: 9, aftertaste: 9, agtron: "63/80",
-      blind: "Peach, vanilla and black tea. Delicate floral acidity; silky body. Long, clean, sweet finish.",
-      bottomLine: "A quiet, refined cup from Papua." }
-  },
-  {
-    id: "senopati-bajawa", name: "Bajawa Natural", roastery: "senopati-roast",
-    origin: { region: "Bajawa", island: "Flores" },
-    process: "Natural", variety: "Typica, S795", roast: "Light",
-    notes: ["Dark cherry", "Cocoa", "Brown spice"], weight: 200, price: 150000, logged: "2026-10-22",
-    image: "assets/beans/Beans-14.jpg",
-    review: { score: 91, aroma: 9, acidity: 8, body: 9, flavor: 9, aftertaste: 8, agtron: "62/80",
-      blind: "Dark cherry, cocoa and brown spice. Rounded sweet acidity; syrupy body. Chocolate-cherry finish.",
-      bottomLine: "Rich, sweet and very easy to drink." }
-  },
-  {
-    id: "senopati-lintong", name: "Lintong Washed", roastery: "senopati-roast",
-    origin: { region: "Lintong Nihuta", island: "Sumatra" },
-    process: "Washed", variety: "Sigarar Utang", roast: "Light",
-    notes: ["Brown sugar", "Lemon zest", "Black tea"], weight: 200, price: 125000, logged: "2026-09-28",
-    image: "assets/beans/Beans-15.jpg", review: null
-  },
-  {
-    id: "menteng-kopi-susu", name: "Teras Kopi Susu Blend", roastery: "teras-menteng",
-    origin: { region: "Java + Sumatra", island: "Blend" },
-    process: "Blend", variety: "Various", roast: "Dark",
-    notes: ["Dark chocolate", "Molasses", "Roasted nuts"], weight: 500, price: 145000, logged: "2026-06-14",
-    image: "assets/beans/Beans-16.jpg", review: null
-  },
-  {
-    id: "batavia-ijen", name: "Ijen Natural Lot 7", roastery: "batavia-bean-lab",
-    origin: { region: "Ijen Plateau", island: "Java" },
-    process: "Natural", variety: "Typica", roast: "Light",
-    notes: ["Mango", "Molasses", "Hibiscus"], weight: 200, price: 135000, logged: "2026-10-12",
-    image: "assets/beans/Beans-17.jpg",
-    review: { score: 90, aroma: 9, acidity: 8, body: 8, flavor: 9, aftertaste: 8, agtron: "61/79",
-      blind: "Ripe mango, molasses and hibiscus. Sweet, juicy acidity; medium-full body. Tropical finish.",
-      bottomLine: "Tropical and generous." }
-  },
-  {
-    id: "kebayoran-gayo-gb", name: "Gayo Giling Basah", roastery: "kebayoran-kiln",
-    origin: { region: "Gayo Highlands", island: "Sumatra" },
-    process: "Wet-hulled", variety: "Abyssinia, Tim Tim", roast: "Medium",
-    notes: ["Cedar", "Dark chocolate", "Tobacco leaf"], weight: 250, price: 120000, logged: "2026-09-03",
-    image: "assets/beans/Beans-18.jpg",
-    review: { score: 89, aroma: 8, acidity: 7, body: 9, flavor: 9, aftertaste: 8, agtron: "52/68",
-      blind: "Cedar, dark chocolate and fresh tobacco leaf. Gentle acidity; full, velvety body. Earthy-sweet finish.",
-      bottomLine: "Classic Sumatra character, done cleanly." }
-  },
-  {
-    id: "cikini-kintamani-washed", name: "Kintamani Subak Washed", roastery: "cikini-sangrai",
-    origin: { region: "Kintamani", island: "Bali" },
-    process: "Washed", variety: "S795", roast: "Medium-light",
-    notes: ["Tangerine", "Cane sugar", "Green tea"], weight: 200, price: 125000, logged: "2026-08-17",
-    image: "assets/beans/Beans-19.jpg", review: null
-  },
-  {
-    id: "pluit-kalosi", name: "Toraja Kalosi", roastery: "pluit-coffee",
-    origin: { region: "Kalosi, Enrekang", island: "Sulawesi" },
-    process: "Wet-hulled", variety: "S795", roast: "Medium-dark",
-    notes: ["Dark chocolate", "Smoke", "Pipe tobacco"], weight: 250, price: 98000, logged: "2026-07-11",
-    image: "assets/beans/Beans-20.jpg",
-    review: { score: 86, aroma: 8, acidity: 7, body: 8, flavor: 8, aftertaste: 7, agtron: "46/60",
-      blind: "Dark chocolate, smoke and pipe tobacco. Muted acidity; full body. Bittersweet finish.",
-      bottomLine: "Bold and traditional." }
-  },
-  {
-    id: "seduh-timur-flores", name: "Ngada Wet-Hulled", roastery: "seduh-timur",
-    origin: { region: "Ngada", island: "Flores" },
-    process: "Wet-hulled", variety: "Typica", roast: "Medium",
-    notes: ["Molasses", "Hazelnut", "Earth"], weight: 200, price: 100000, logged: "2026-09-19",
-    image: "assets/beans/Beans-21.jpg", review: null
-  },
-  {
-    id: "batavia-robusta", name: "Temanggung Fine Robusta", roastery: "batavia-bean-lab",
-    origin: { region: "Temanggung", island: "Java" },
-    process: "Natural", variety: "Robusta", roast: "Medium",
-    notes: ["Dark cocoa", "Peanut", "Brown sugar"], weight: 250, price: 85000, logged: "2026-11-30",
-    image: "assets/beans/Beans-22.jpg", review: null
-  }
-
-  // ← ADD NEW BEANS HERE (remember the comma after the previous "}")
+  {"id": "herd-indragiri-bundle-thermal-shock-natural-lalvin-yeast-natural-2-x-200-g", "name": "Indragiri Bundle (Thermal Shock Natural + Lalvin Yeast Natural)", "roastery": "herd", "category": "Single Origin Filter", "origin": {"text": "Indragiri Collective (Kanaan, Persil, Ciparay), Rancabali, West Java", "island": "Multi-origin blend"}, "process": "Thermal Shock Natural / Lalvin Yeast Natural", "processGroups": ["Natural", "Experimental fermentation"], "variety": "Ateng Super, Typica, Yellow Caturra", "roast": "Filter", "size": "2 x 200 g", "price": 385000, "normalPrice": null, "notes": "Mangosteen, Cherry Tomato Confit, Toffee", "altitude": "1,600-1,800 masl", "source": "Tokopedia", "link": "https://www.tokopedia.com/herd-coffee-roaster/herd-coffee-roaster-kopi-indragiri-bundling-thermal-shock-natural-dan-lalvin-yeast-natural-200-gram-single-origin-filter-1738710466643920738", "checked": "2026-12-09", "image": "assets/beans/Indragiri Bundle (Thermal Shock Natural + Lalvin Yeast Natural) - 2 x 200 g.jpg", "imageAlts": ["assets/beans/Indragiri Bundle (Thermal Shock Natural + Lalvin Yeast Natural) - 2 x 200 g.jpeg", "assets/beans/Indragiri Bundle (Thermal Shock Natural + Lalvin Yeast Natural) - 2 x 200 g.png", "assets/beans/Herd - Indragiri Bundle (Thermal Shock Natural + Lalvin Yeast Natural) - 2 x 200 g.jpg"], "review": null},
+  {"id": "herd-the-black-sheep-1-kg", "name": "The Black Sheep", "roastery": "herd", "category": "Specialty Espresso", "origin": {"text": "Indonesian Washed / Indonesian Wet Hulled", "island": "Indonesia (mixed)"}, "process": "Fully Washed / Wet Hulled", "processGroups": ["Washed", "Wet-hulled"], "variety": null, "roast": "Espresso", "size": "1 kg", "price": 330000, "normalPrice": 450000, "notes": "Oolong, Cherry, Caramel", "altitude": null, "source": "Tokopedia", "link": "https://www.tokopedia.com/herd-coffee-roaster/herd-kopi-the-black-sheep-espresso-roast-specialty-arabica-1-kg-1731587812960733026", "checked": "2026-12-09", "image": "assets/beans/The Black Sheep - 1 kg.jpg", "imageAlts": ["assets/beans/The Black Sheep - 1 kg.jpeg", "assets/beans/The Black Sheep - 1 kg.png", "assets/beans/Herd - The Black Sheep - 1 kg.jpg"], "review": null},
+  {"id": "herd-the-black-sheep-200-g", "name": "The Black Sheep", "roastery": "herd", "category": "Specialty Espresso", "origin": {"text": "Indonesian Washed / Indonesian Wet Hulled", "island": "Indonesia (mixed)"}, "process": "Fully Washed / Wet Hulled", "processGroups": ["Washed", "Wet-hulled"], "variety": null, "roast": "Espresso", "size": "200 g", "price": 110000, "normalPrice": 150000, "notes": "Oolong, Cherry, Caramel", "altitude": null, "source": "Tokopedia", "link": "https://www.tokopedia.com/herd-coffee-roaster/herd-kopi-the-black-sheep-espresso-roast-specialty-arabica-200-gr-1729866529060195170", "checked": "2026-12-09", "image": "assets/beans/The Black Sheep - 200 g.jpg", "imageAlts": ["assets/beans/The Black Sheep - 200 g.jpeg", "assets/beans/The Black Sheep - 200 g.png", "assets/beans/Herd - The Black Sheep - 200 g.jpg"], "review": null},
+  {"id": "herd-colombia-decaf-pre-order-500-g", "name": "Colombia Decaf (Pre-order)", "roastery": "herd", "category": "Specialty Espresso", "origin": {"text": "Colombia", "island": "Outside Indonesia"}, "process": "Sugarcane Decaf", "processGroups": ["Decaf"], "variety": null, "roast": "Espresso", "size": "500 g", "price": 290000, "normalPrice": null, "notes": "Sugarcane, Pistachio, Pomelo", "altitude": null, "source": "Tokopedia", "link": "https://www.tokopedia.com/herd-coffee-roaster/kopi-colombia-decaf-espresso-roast-from-herd-1737664638955718498", "checked": "2026-12-09", "image": "assets/beans/Colombia Decaf (Pre-order) - 500 g.jpg", "imageAlts": ["assets/beans/Colombia Decaf (Pre-order) - 500 g.jpeg", "assets/beans/Colombia Decaf (Pre-order) - 500 g.png", "assets/beans/Herd - Colombia Decaf (Pre-order) - 500 g.jpg"], "review": null},
+  {"id": "herd-kopi-tiam-blend-ground-1-kg", "name": "Kopi Tiam Blend (ground)", "roastery": "herd", "category": "Ground Coffee", "origin": {"text": null, "island": "Not stated"}, "process": null, "processGroups": ["Not stated"], "variety": null, "roast": null, "size": "1 kg", "price": 150000, "normalPrice": 185000, "notes": null, "altitude": null, "source": "Tokopedia", "link": "https://www.tokopedia.com/herd-coffee-roaster/kopi-tiam-blend-bubuk-kopi-siap-saring-untuk-bisnis-kemasan-1-kg", "checked": "2026-12-09", "image": "assets/beans/Kopi Tiam Blend (ground) - 1 kg.jpg", "imageAlts": ["assets/beans/Kopi Tiam Blend (ground) - 1 kg.jpeg", "assets/beans/Kopi Tiam Blend (ground) - 1 kg.png", "assets/beans/Herd - Kopi Tiam Blend (ground) - 1 kg.jpg"], "review": null},
+  {"id": "herd-papua-nutmeg-150-g", "name": "Papua Nutmeg", "roastery": "herd", "category": "Single Origin Filter", "origin": {"text": "Wamena, Papua", "island": "Papua"}, "process": "Fully Washed", "processGroups": ["Washed"], "variety": "Mix Typica", "roast": "Filter", "size": "150 g", "price": 85000, "normalPrice": 105000, "notes": "Dark Chocolate, Nutmeg, Black Tea", "altitude": "1,800 masl", "source": "Tokopedia", "link": "https://www.tokopedia.com/herd-coffee-roaster/herd-kopi-papua-nutmeg-single-origin-manual-brew-filter-150-gr-1729865863835454306", "checked": "2026-12-09", "image": "assets/beans/Papua Nutmeg - 150 g.jpg", "imageAlts": ["assets/beans/Papua Nutmeg - 150 g.jpeg", "assets/beans/Papua Nutmeg - 150 g.png", "assets/beans/Herd - Papua Nutmeg - 150 g.jpg"], "review": null},
+  {"id": "herd-capsule-coffee-nespresso-compatible-10-caps-10-capsules", "name": "Capsule Coffee (Nespresso compatible, 10 caps)", "roastery": "herd", "category": "Capsule", "origin": {"text": "Various (Ethiopia x Kenya, Guatemala x Peru, Indonesia)", "island": "Multi-origin blend"}, "process": null, "processGroups": ["Not stated"], "variety": null, "roast": null, "size": "10 capsules", "price": 105000, "normalPrice": null, "notes": "5 flavours: Floral/Almond Milk/Orange Marmalade; Pineapple/Raisin/Sugarcane; Cereal/Cashew/Milk Choc; Brown Spices/Lime/Coconut Milk; Oolong/Cherry/Caramel", "altitude": null, "source": "Tokopedia", "link": "https://www.tokopedia.com/herd-coffee-roaster/herd-capsule-coffee-nespresso-compatible-100-indonesian-arabica-1729767246176159586", "checked": "2026-12-09", "image": "assets/beans/Capsule Coffee (Nespresso compatible 10 caps) - 10 capsules.jpg", "imageAlts": ["assets/beans/Capsule Coffee (Nespresso compatible 10 caps) - 10 capsules.jpeg", "assets/beans/Capsule Coffee (Nespresso compatible 10 caps) - 10 capsules.png", "assets/beans/Herd - Capsule Coffee (Nespresso compatible 10 caps) - 10 capsules.jpg"], "review": null},
+  {"id": "herd-bali-banana-150-g", "name": "Bali Banana", "roastery": "herd", "category": "Single Origin Filter", "origin": {"text": "Bali Kintamani", "island": "Bali"}, "process": "Natural", "processGroups": ["Natural"], "variety": "SL795 & Kartika", "roast": "Filter", "size": "150 g", "price": 85000, "normalPrice": 105000, "notes": "Banana, Honey, Sweet Choco", "altitude": null, "source": "Tokopedia", "link": "https://www.tokopedia.com/herd-coffee-roaster/herd-kopi-bali-banana-single-origin-manual-brew-filter-150-gr-1729865841924672354", "checked": "2026-12-09", "image": "assets/beans/Bali Banana - 150 g.jpg", "imageAlts": ["assets/beans/Bali Banana - 150 g.jpeg", "assets/beans/Bali Banana - 150 g.png", "assets/beans/Herd - Bali Banana - 150 g.jpg"], "review": null},
+  {"id": "herd-tolu-almond-150-g", "name": "Tolu Almond", "roastery": "herd", "category": "Single Origin Filter", "origin": {"text": "Tolu Batak, Sumatra", "island": "Sumatra"}, "process": "Wet Hull", "processGroups": ["Wet-hulled"], "variety": "Mix Sigararutang", "roast": "Filter", "size": "150 g", "price": 85000, "normalPrice": 95000, "notes": "Almond, Cloves, Black Tea", "altitude": null, "source": "Tokopedia", "link": "https://www.tokopedia.com/herd-coffee-roaster/herd-kopi-tolu-almond-single-origin-manual-brew-filter-150-gr-1729865797409868642", "checked": "2026-12-09", "image": "assets/beans/Tolu Almond - 150 g.jpg", "imageAlts": ["assets/beans/Tolu Almond - 150 g.jpeg", "assets/beans/Tolu Almond - 150 g.png", "assets/beans/Herd - Tolu Almond - 150 g.jpg"], "review": null},
+  {"id": "herd-flores-lemonade-150-g", "name": "Flores Lemonade", "roastery": "herd", "category": "Single Origin Filter", "origin": {"text": "Flores", "island": "Flores"}, "process": null, "processGroups": ["Not stated"], "variety": "Yellow Caturra", "roast": "Filter", "size": "150 g", "price": 85000, "normalPrice": 95000, "notes": "Molasses, Dried Grapes, Lemonade", "altitude": null, "source": "Tokopedia", "link": "https://www.tokopedia.com/herd-coffee-roaster/herd-kopi-flores-lemonade-single-origin-manual-brew-filter-150-gr-1729865814845393762", "checked": "2026-12-09", "image": "assets/beans/Flores Lemonade - 150 g.jpg", "imageAlts": ["assets/beans/Flores Lemonade - 150 g.jpeg", "assets/beans/Flores Lemonade - 150 g.png", "assets/beans/Herd - Flores Lemonade - 150 g.jpg"], "review": null},
+  {"id": "herd-toraja-cherry-150-g", "name": "Toraja Cherry", "roastery": "herd", "category": "Single Origin Filter", "origin": {"text": "Toraja, Sulawesi", "island": "Sulawesi"}, "process": null, "processGroups": ["Not stated"], "variety": "Mix Bourbon & Caturra", "roast": "Filter", "size": "150 g", "price": 85000, "normalPrice": 105000, "notes": "Jasmine, Honey, Cherry", "altitude": null, "source": "Tokopedia", "link": "https://www.tokopedia.com/herd-coffee-roaster/herd-kopi-toraja-cherry-single-origin-manual-brew-filter-150-gr-1729865775675968354", "checked": "2026-12-09", "image": "assets/beans/Toraja Cherry - 150 g.jpg", "imageAlts": ["assets/beans/Toraja Cherry - 150 g.jpeg", "assets/beans/Toraja Cherry - 150 g.png", "assets/beans/Herd - Toraja Cherry - 150 g.jpg"], "review": null},
+  {"id": "herd-the-eagle-1-kg", "name": "The Eagle", "roastery": "herd", "category": "Specialty Espresso", "origin": {"text": "Indonesian Wet Hulled", "island": "Indonesia (mixed)"}, "process": "Wet Hulled", "processGroups": ["Wet-hulled"], "variety": null, "roast": "Espresso", "size": "1 kg", "price": 330000, "normalPrice": 450000, "notes": "Clove, Pomelo, Palm Sugar", "altitude": null, "source": "Tokopedia", "link": "https://www.tokopedia.com/herd-coffee-roaster/herd-kopi-the-eagle-espresso-roast-specialty-arabica-1-kg-1729767099486537570", "checked": "2026-12-09", "image": "assets/beans/The Eagle - 1 kg.jpg", "imageAlts": ["assets/beans/The Eagle - 1 kg.jpeg", "assets/beans/The Eagle - 1 kg.png", "assets/beans/Herd - The Eagle - 1 kg.jpg"], "review": null},
+  {"id": "herd-the-eagle-200-g", "name": "The Eagle", "roastery": "herd", "category": "Specialty Espresso", "origin": {"text": "Indonesian Wet Hulled", "island": "Indonesia (mixed)"}, "process": "Wet Hulled", "processGroups": ["Wet-hulled"], "variety": null, "roast": "Espresso", "size": "200 g", "price": 110000, "normalPrice": 150000, "notes": "Clove, Pomelo, Palm Sugar", "altitude": null, "source": "Tokopedia", "link": "https://www.tokopedia.com/herd-coffee-roaster/herd-kopi-the-eagle-espresso-roast-specialty-arabica-200-gr-1729866550835120994", "checked": "2026-12-09", "image": "assets/beans/The Eagle - 200 g.jpg", "imageAlts": ["assets/beans/The Eagle - 200 g.jpeg", "assets/beans/The Eagle - 200 g.png", "assets/beans/Herd - The Eagle - 200 g.jpg"], "review": null},
+  {"id": "herd-100-flok-the-fully-loaded-100-arabica-1-kg", "name": "100 FLOK (The Fully Loaded) - 100% Arabica", "roastery": "herd", "category": "Es Kopi Susu Blend", "origin": {"text": "Arabica Indonesia (Collective)", "island": "Indonesia (mixed)"}, "process": "Wet Hull", "processGroups": ["Wet-hulled"], "variety": null, "roast": "Medium to Dark", "size": "1 kg", "price": 249000, "normalPrice": 360000, "notes": null, "altitude": null, "source": "Tokopedia", "link": "https://www.tokopedia.com/herd-coffee-roaster/herd-biji-kopi-100-arabika-the-fully-loaded-es-kopi-susu-espresso-blend-1-kg-1731587822307608418", "checked": "2026-12-09", "image": "assets/beans/100 FLOK (The Fully Loaded) - 100 Arabica - 1 kg.jpg", "imageAlts": ["assets/beans/100 FLOK (The Fully Loaded) - 100 Arabica - 1 kg.jpeg", "assets/beans/100 FLOK (The Fully Loaded) - 100 Arabica - 1 kg.png", "assets/beans/Herd - 100 FLOK (The Fully Loaded) - 100 Arabica - 1 kg.jpg"], "review": null},
+  {"id": "herd-100-flok-the-fully-loaded-100-arabica-250-g", "name": "100 FLOK (The Fully Loaded) - 100% Arabica", "roastery": "herd", "category": "Es Kopi Susu Blend", "origin": {"text": "Arabica Indonesia (Collective)", "island": "Indonesia (mixed)"}, "process": "Wet Hull", "processGroups": ["Wet-hulled"], "variety": null, "roast": "Medium to Dark", "size": "250 g", "price": 80000, "normalPrice": 125000, "notes": null, "altitude": null, "source": "Tokopedia", "link": "https://www.tokopedia.com/herd-coffee-roaster/herd-biji-kopi-100-arabika-the-fully-loaded-es-kopi-susu-espresso-blend-250-gr-1731587822401128290", "checked": "2026-12-09", "image": "assets/beans/100 FLOK (The Fully Loaded) - 100 Arabica - 250 g.jpg", "imageAlts": ["assets/beans/100 FLOK (The Fully Loaded) - 100 Arabica - 250 g.jpeg", "assets/beans/100 FLOK (The Fully Loaded) - 100 Arabica - 250 g.png", "assets/beans/Herd - 100 FLOK (The Fully Loaded) - 100 Arabica - 250 g.jpg"], "review": null},
+  {"id": "herd-070-flok-the-diskoria-75-arabica-25-robusta-1-kg", "name": "070 FLOK (The Diskoria) - 75% Arabica / 25% Robusta", "roastery": "herd", "category": "Es Kopi Susu Blend", "origin": {"text": "75% Arabica Indonesia / 25% Fine Robusta Indonesia (Collective)", "island": "Indonesia (mixed)"}, "process": "Wet Hull / Natural", "processGroups": ["Natural", "Wet-hulled"], "variety": null, "roast": "Medium to Dark", "size": "1 kg", "price": 235000, "normalPrice": 340000, "notes": null, "altitude": null, "source": "Tokopedia", "link": "https://www.tokopedia.com/herd-coffee-roaster/herd-kopi-arabika-robusta-the-diskoria-es-kopi-susu-espresso-blend-1-kg-1731587822310688610", "checked": "2026-12-09", "image": "assets/beans/070 FLOK (The Diskoria) - 75 Arabica 25 Robusta - 1 kg.jpg", "imageAlts": ["assets/beans/070 FLOK (The Diskoria) - 75 Arabica 25 Robusta - 1 kg.jpeg", "assets/beans/070 FLOK (The Diskoria) - 75 Arabica 25 Robusta - 1 kg.png", "assets/beans/Herd - 070 FLOK (The Diskoria) - 75 Arabica 25 Robusta - 1 kg.jpg"], "review": null},
+  {"id": "herd-070-flok-the-diskoria-75-arabica-25-robusta-250-g", "name": "070 FLOK (The Diskoria) - 75% Arabica / 25% Robusta", "roastery": "herd", "category": "Es Kopi Susu Blend", "origin": {"text": "75% Arabica Indonesia / 25% Fine Robusta Indonesia (Collective)", "island": "Indonesia (mixed)"}, "process": "Wet Hull / Natural", "processGroups": ["Natural", "Wet-hulled"], "variety": null, "roast": "Medium to Dark", "size": "250 g", "price": 75000, "normalPrice": 120000, "notes": null, "altitude": null, "source": "Tokopedia", "link": "https://www.tokopedia.com/herd-coffee-roaster/herd-kopi-arabika-robusta-the-diskoria-es-kopi-susu-espresso-blend-250-gr-1731587822400735074", "checked": "2026-12-09", "image": "assets/beans/070 FLOK (The Diskoria) - 75 Arabica 25 Robusta - 250 g.jpg", "imageAlts": ["assets/beans/070 FLOK (The Diskoria) - 75 Arabica 25 Robusta - 250 g.jpeg", "assets/beans/070 FLOK (The Diskoria) - 75 Arabica 25 Robusta - 250 g.png", "assets/beans/Herd - 070 FLOK (The Diskoria) - 75 Arabica 25 Robusta - 250 g.jpg"], "review": null},
+  {"id": "herd-000-flok-the-ground-zero-100-robusta-250-g", "name": "000 FLOK (The Ground Zero) - 100% Robusta", "roastery": "herd", "category": "Es Kopi Susu Blend", "origin": {"text": "Fine Robusta Indonesia (Collective)", "island": "Indonesia (mixed)"}, "process": "Natural", "processGroups": ["Natural"], "variety": null, "roast": "Medium to Dark", "size": "250 g", "price": 63000, "normalPrice": 105000, "notes": null, "altitude": null, "source": "Tokopedia", "link": "https://www.tokopedia.com/herd-coffee-roaster/herd-biji-robusta-the-ground-zero-es-kopi-susu-espresso-blend-250-gr-1731587824602154850", "checked": "2026-12-09", "image": "assets/beans/000 FLOK (The Ground Zero) - 100 Robusta - 250 g.jpg", "imageAlts": ["assets/beans/000 FLOK (The Ground Zero) - 100 Robusta - 250 g.jpeg", "assets/beans/000 FLOK (The Ground Zero) - 100 Robusta - 250 g.png", "assets/beans/Herd - 000 FLOK (The Ground Zero) - 100 Robusta - 250 g.jpg"], "review": null},
+  {"id": "herd-050-flok-the-middle-man-50-arabica-50-robusta-250-g", "name": "050 FLOK (The Middle Man) - 50% Arabica / 50% Robusta", "roastery": "herd", "category": "Es Kopi Susu Blend", "origin": {"text": "50% Arabica Indonesia / 50% Fine Robusta Indonesia (Collective)", "island": "Indonesia (mixed)"}, "process": "Wet Hull / Natural", "processGroups": ["Natural", "Wet-hulled"], "variety": null, "roast": "Medium to Dark", "size": "250 g", "price": 70000, "normalPrice": 115000, "notes": null, "altitude": null, "source": "Tokopedia", "link": "https://www.tokopedia.com/herd-coffee-roaster/herd-kopi-arabika-robusta-the-middle-man-es-kopi-susu-espresso-blend-250-gr-1731587811955541858", "checked": "2026-12-09", "image": "assets/beans/050 FLOK (The Middle Man) - 50 Arabica 50 Robusta - 250 g.jpg", "imageAlts": ["assets/beans/050 FLOK (The Middle Man) - 50 Arabica 50 Robusta - 250 g.jpeg", "assets/beans/050 FLOK (The Middle Man) - 50 Arabica 50 Robusta - 250 g.png", "assets/beans/Herd - 050 FLOK (The Middle Man) - 50 Arabica 50 Robusta - 250 g.jpg"], "review": null},
+  {"id": "herd-050-flok-the-middle-man-50-arabica-50-robusta-1-kg", "name": "050 FLOK (The Middle Man) - 50% Arabica / 50% Robusta", "roastery": "herd", "category": "Es Kopi Susu Blend", "origin": {"text": "50% Arabica Indonesia / 50% Fine Robusta Indonesia (Collective)", "island": "Indonesia (mixed)"}, "process": "Wet Hull / Natural", "processGroups": ["Natural", "Wet-hulled"], "variety": null, "roast": "Medium to Dark", "size": "1 kg", "price": 219000, "normalPrice": 320000, "notes": null, "altitude": null, "source": "Tokopedia", "link": "https://www.tokopedia.com/herd-coffee-roaster/herd-kopi-arabika-robusta-the-middle-man-es-kopi-susu-espresso-blend-1-kg-1731587824355608418", "checked": "2026-12-09", "image": "assets/beans/050 FLOK (The Middle Man) - 50 Arabica 50 Robusta - 1 kg.jpg", "imageAlts": ["assets/beans/050 FLOK (The Middle Man) - 50 Arabica 50 Robusta - 1 kg.jpeg", "assets/beans/050 FLOK (The Middle Man) - 50 Arabica 50 Robusta - 1 kg.png", "assets/beans/Herd - 050 FLOK (The Middle Man) - 50 Arabica 50 Robusta - 1 kg.jpg"], "review": null},
+  {"id": "herd-the-golden-bee-200-g", "name": "The Golden Bee", "roastery": "herd", "category": "Es Kopi Susu Blend", "origin": {"text": "Indonesian Arabica Fully Washed / Arabica Natural / Fine Robusta Natural", "island": "Indonesia (mixed)"}, "process": "Fully Washed / Natural", "processGroups": ["Washed", "Natural"], "variety": null, "roast": "Medium", "size": "200 g", "price": 100000, "normalPrice": 115000, "notes": "Sweet Chocolate, Nutty, Caramelized Banana", "altitude": null, "source": "Tokopedia", "link": "https://www.tokopedia.com/herd-coffee-roaster/herd-kopi-arabika-robusta-the-golden-bee-es-kopi-susu-espresso-blend-250-gr-1729866515697142626", "checked": "2026-12-09", "image": "assets/beans/The Golden Bee - 200 g.jpg", "imageAlts": ["assets/beans/The Golden Bee - 200 g.jpeg", "assets/beans/The Golden Bee - 200 g.png", "assets/beans/Herd - The Golden Bee - 200 g.jpg"], "review": null},
+  {"id": "herd-the-golden-bee-1-kg", "name": "The Golden Bee", "roastery": "herd", "category": "Es Kopi Susu Blend", "origin": {"text": "Indonesian Arabica Fully Washed / Arabica Natural / Fine Robusta Natural", "island": "Indonesia (mixed)"}, "process": "Fully Washed / Natural", "processGroups": ["Washed", "Natural"], "variety": null, "roast": "Medium", "size": "1 kg", "price": 295000, "normalPrice": 400000, "notes": "Grilled Banana, Cacao Nibs, Sesame", "altitude": null, "source": "Tokopedia", "link": "https://www.tokopedia.com/herd-coffee-roaster/herd-kopi-arabika-robusta-the-golden-bee-es-kopi-susu-espresso-blend-1-kg-1729766853199562594", "checked": "2026-12-09", "image": "assets/beans/The Golden Bee - 1 kg.jpg", "imageAlts": ["assets/beans/The Golden Bee - 1 kg.jpeg", "assets/beans/The Golden Bee - 1 kg.png", "assets/beans/Herd - The Golden Bee - 1 kg.jpg"], "review": null},
+  {"id": "herd-the-white-rabbit-200-g", "name": "The White Rabbit", "roastery": "herd", "category": "Specialty Espresso", "origin": {"text": "Indonesian Washed / Indonesian Natural", "island": "Indonesia (mixed)"}, "process": "Washed / Natural", "processGroups": ["Washed", "Natural"], "variety": null, "roast": "Espresso", "size": "200 g", "price": 120000, "normalPrice": 150000, "notes": "Pineapple, Raisin, Sugarcane", "altitude": null, "source": "Tokopedia", "link": "https://www.tokopedia.com/herd-coffee-roaster/herd-kopi-the-white-rabbit-espresso-roast-specialty-arabica-200-gr-1729866507276094306", "checked": "2026-12-09", "image": "assets/beans/The White Rabbit - 200 g.jpg", "imageAlts": ["assets/beans/The White Rabbit - 200 g.jpeg", "assets/beans/The White Rabbit - 200 g.png", "assets/beans/Herd - The White Rabbit - 200 g.jpg"], "review": null},
+  {"id": "herd-the-white-rabbit-1-kg", "name": "The White Rabbit", "roastery": "herd", "category": "Specialty Espresso", "origin": {"text": "Indonesian Washed / Indonesian Natural", "island": "Indonesia (mixed)"}, "process": "Washed / Natural", "processGroups": ["Washed", "Natural"], "variety": null, "roast": "Espresso", "size": "1 kg", "price": 370000, "normalPrice": 500000, "notes": "Pineapple, Raisin, Sugarcane", "altitude": null, "source": "Tokopedia", "link": "https://www.tokopedia.com/herd-coffee-roaster/herd-kopi-the-white-rabbit-espresso-roast-specialty-arabica-1-kg-1729767094609610594", "checked": "2026-12-09", "image": "assets/beans/The White Rabbit - 1 kg.jpg", "imageAlts": ["assets/beans/The White Rabbit - 1 kg.jpeg", "assets/beans/The White Rabbit - 1 kg.png", "assets/beans/Herd - The White Rabbit - 1 kg.jpg"], "review": null},
+  {"id": "herd-the-sweet-mamba-200-g", "name": "The Sweet Mamba", "roastery": "herd", "category": "Specialty Espresso", "origin": {"text": "Guatemala / Peru", "island": "Outside Indonesia"}, "process": "Fully Washed", "processGroups": ["Washed"], "variety": null, "roast": "Espresso", "size": "200 g", "price": 130000, "normalPrice": 160000, "notes": "Cereal, Cashew, Milk Chocolate", "altitude": null, "source": "Tokopedia", "link": "https://www.tokopedia.com/herd-coffee-roaster/herd-kopi-the-sweet-mamba-espresso-roast-specialty-arabica-200-gr-1731587803361412962", "checked": "2026-12-09", "image": "assets/beans/The Sweet Mamba - 200 g.jpg", "imageAlts": ["assets/beans/The Sweet Mamba - 200 g.jpeg", "assets/beans/The Sweet Mamba - 200 g.png", "assets/beans/Herd - The Sweet Mamba - 200 g.jpg"], "review": null},
+  {"id": "herd-the-sweet-mamba-1-kg", "name": "The Sweet Mamba", "roastery": "herd", "category": "Specialty Espresso", "origin": {"text": "Guatemala / Peru", "island": "Outside Indonesia"}, "process": "Fully Washed", "processGroups": ["Washed"], "variety": null, "roast": "Espresso", "size": "1 kg", "price": 420000, "normalPrice": 550000, "notes": "Cereal, Cashew, Milk Chocolate", "altitude": null, "source": "Tokopedia", "link": "https://www.tokopedia.com/herd-coffee-roaster/herd-kopi-the-sweet-mamba-espresso-roast-specialty-arabica-1-kg-1731587812568237922", "checked": "2026-12-09", "image": "assets/beans/The Sweet Mamba - 1 kg.jpg", "imageAlts": ["assets/beans/The Sweet Mamba - 1 kg.jpeg", "assets/beans/The Sweet Mamba - 1 kg.png", "assets/beans/Herd - The Sweet Mamba - 1 kg.jpg"], "review": null},
+  {"id": "herd-000-flok-the-ground-zero-100-robusta-1-kg", "name": "000 FLOK (The Ground Zero) - 100% Robusta", "roastery": "herd", "category": "Es Kopi Susu Blend", "origin": {"text": "Fine Robusta Indonesia (Collective)", "island": "Indonesia (mixed)"}, "process": "Natural", "processGroups": ["Natural"], "variety": "Robusta", "roast": "Medium to Dark", "size": "1 kg", "price": 195000, "normalPrice": 280000, "notes": null, "altitude": null, "source": "Tokopedia", "link": "https://www.tokopedia.com/herd-coffee-roaster/herd-biji-robusta-the-ground-zero-es-kopi-susu-espresso-blend-1-kg-1731587811562194786", "checked": "2026-12-09", "image": "assets/beans/000 FLOK (The Ground Zero) - 100 Robusta - 1 kg.jpg", "imageAlts": ["assets/beans/000 FLOK (The Ground Zero) - 100 Robusta - 1 kg.jpeg", "assets/beans/000 FLOK (The Ground Zero) - 100 Robusta - 1 kg.png", "assets/beans/Herd - 000 FLOK (The Ground Zero) - 100 Robusta - 1 kg.jpg"], "review": null},
+  {"id": "espresso-embassy-strawberry-alien-100-g", "name": "Strawberry Alien", "roastery": "espresso-embassy", "category": "International Specialty", "origin": {"text": "Colombia (Jairo Arcila)", "island": "Outside Indonesia"}, "process": "Honey, Wine Yeast + Strawberry co-ferment", "processGroups": ["Honey", "Experimental fermentation"], "variety": "Mixed varieties", "roast": "Omni (filter & espresso)", "size": "100 g", "price": 230000, "normalPrice": 255000, "notes": "Strawberry ice cream, Tropical fruit, Cacao nibs, Molasses", "altitude": "1,800 masl", "source": "Tokopedia", "link": "https://www.tokopedia.com/theespressoembassy/strawberry-alien-colombia-jairo-arcila-strawberry-specialty-coffee-1738983418130367902-1739009645998474654", "checked": "2026-12-09", "image": "assets/beans/Strawberry Alien - 100 g.jpg", "imageAlts": ["assets/beans/Strawberry Alien - 100 g.jpeg", "assets/beans/Strawberry Alien - 100 g.png", "assets/beans/Espresso Embassy - Strawberry Alien - 100 g.jpg"], "review": null},
+  {"id": "espresso-embassy-the-nectar-bloom-crooz-x-espresso-embassy-100-g", "name": "The Nectar Bloom (Crooz x Espresso Embassy)", "roastery": "espresso-embassy", "category": "Indonesia Specialty", "origin": {"text": "Bener Meriah, Indonesia", "island": "Sumatra"}, "process": "Giling Basah co-fermentation with nectar & rose water", "processGroups": ["Wet-hulled", "Experimental fermentation"], "variety": "Mixed varieties", "roast": null, "size": "100 g", "price": 130000, "normalPrice": 155000, "notes": "Jasmine tea, Honey rose osmanthus, Sweet aromatic, Green tea, Vanilla", "altitude": "1,500 masl", "source": "Tokopedia", "link": "https://www.tokopedia.com/theespressoembassy/crozz-x-the-spresso-embassy-1738380924752659870-1738381325768164766", "checked": "2026-12-09", "image": "assets/beans/The Nectar Bloom (Crooz x Espresso Embassy) - 100 g.jpg", "imageAlts": ["assets/beans/The Nectar Bloom (Crooz x Espresso Embassy) - 100 g.jpeg", "assets/beans/The Nectar Bloom (Crooz x Espresso Embassy) - 100 g.png", "assets/beans/Espresso Embassy - The Nectar Bloom (Crooz x Espresso Embassy) - 100 g.jpg"], "review": null},
+  {"id": "espresso-embassy-hydra-the-triumph-aji-bourbon-50-g", "name": "Hydra (The Triumph Aji Bourbon)", "roastery": "espresso-embassy", "category": "International Specialty", "origin": {"text": "Huila, Colombia", "island": "Outside Indonesia"}, "process": "Mossto Natural", "processGroups": ["Natural", "Experimental fermentation"], "variety": "Aji-Eth Landrace (Aji Bourbon)", "roast": "Omni (filter & espresso)", "size": "50 g", "price": 185000, "normalPrice": 210000, "notes": "Raspberry, Passion fruit, Jasmine, Exotic red fruit", "altitude": "1,850 masl", "source": "Tokopedia", "link": "https://www.tokopedia.com/theespressoembassy/hydra-the-triumph-aji-bourbon-specialty-coffee-1736877187201992094-1736877419283842462", "checked": "2026-12-09", "image": "assets/beans/Hydra (The Triumph Aji Bourbon) - 50 g.jpg", "imageAlts": ["assets/beans/Hydra (The Triumph Aji Bourbon) - 50 g.jpeg", "assets/beans/Hydra (The Triumph Aji Bourbon) - 50 g.png", "assets/beans/Espresso Embassy - Hydra (The Triumph Aji Bourbon) - 50 g.jpg"], "review": null},
+  {"id": "espresso-embassy-funky-monkey-berries-strawberry-alien-x-gayo-bener-meriah-100-g", "name": "Funky Monkey Berries (Strawberry Alien x Gayo Bener Meriah)", "roastery": "espresso-embassy", "category": "Blend", "origin": {"text": "Colombia (Jairo Arcila) x Bener Meriah, Gayo", "island": "Multi-origin blend"}, "process": "Honey wine yeast strawberry x Giling Basah", "processGroups": ["Honey", "Wet-hulled", "Experimental fermentation"], "variety": "Mixed varieties", "roast": null, "size": "100 g", "price": 165000, "normalPrice": 190000, "notes": "Strawberry ice cream, Peach sorbet, Dried fruit, Chocolate, Molasses", "altitude": "1,800 / 1,500 masl", "source": "Tokopedia", "link": "https://www.tokopedia.com/theespressoembassy/funky-monkey-berries-colombia-strawberry-alien-x-gayo-bener-meriah-1735063235536258462-1735063460300293534", "checked": "2026-12-09", "image": "assets/beans/Funky Monkey Berries (Strawberry Alien x Gayo Bener Meriah) - 100 g.jpg", "imageAlts": ["assets/beans/Funky Monkey Berries (Strawberry Alien x Gayo Bener Meriah) - 100 g.jpeg", "assets/beans/Funky Monkey Berries (Strawberry Alien x Gayo Bener Meriah) - 100 g.png", "assets/beans/Espresso Embassy - Funky Monkey Berries (Strawberry Alien x Gayo Bener Meriah) - 100 g.jpg"], "review": null},
+  {"id": "espresso-embassy-mangorise-gayo-lues-mango-fermentation-100-g", "name": "Mangorise (Gayo Lues Mango Fermentation)", "roastery": "espresso-embassy", "category": "Indonesia Specialty", "origin": {"text": "Gayo Lues, Aceh", "island": "Sumatra"}, "process": "Giling Basah (mango fermentation)", "processGroups": ["Wet-hulled", "Experimental fermentation"], "variety": "Mixed varieties", "roast": null, "size": "100 g", "price": 100000, "normalPrice": 125000, "notes": "Mango sticky rice, Sweet aromatic, Velvety chocolate, Dried mango", "altitude": "1,300 masl", "source": "Tokopedia", "link": "https://www.tokopedia.com/theespressoembassy/mango-sibego-gayo-lues-giling-basah-specialty-coffee-1733907675359774110-1734623871462311326", "checked": "2026-12-09", "image": "assets/beans/Mangorise (Gayo Lues Mango Fermentation) - 100 g.jpg", "imageAlts": ["assets/beans/Mangorise (Gayo Lues Mango Fermentation) - 100 g.jpeg", "assets/beans/Mangorise (Gayo Lues Mango Fermentation) - 100 g.png", "assets/beans/Espresso Embassy - Mangorise (Gayo Lues Mango Fermentation) - 100 g.jpg"], "review": null},
+  {"id": "espresso-embassy-metaverse-wind-peanut-butter-100-g", "name": "Metaverse Wind (Peanut Butter)", "roastery": "espresso-embassy", "category": "Espresso Based", "origin": {"text": "Cerrado, Brazil", "island": "Outside Indonesia"}, "process": "Full Washed", "processGroups": ["Washed"], "variety": "Mixed varieties", "roast": "Espresso", "size": "100 g", "price": 30000, "normalPrice": 55000, "notes": "Milk: Peanut butter. Espresso: Orange chocolate, Nougat, Caramel candy", "altitude": "1,500 masl", "source": "Tokopedia", "link": "https://www.tokopedia.com/theespressoembassy/metaverse-wind-peanut-butter-espresso-based-biji-kopi-arabika-100-gram-1e89d", "checked": "2026-12-09", "image": "assets/beans/Metaverse Wind (Peanut Butter) - 100 g.jpg", "imageAlts": ["assets/beans/Metaverse Wind (Peanut Butter) - 100 g.jpeg", "assets/beans/Metaverse Wind (Peanut Butter) - 100 g.png", "assets/beans/Espresso Embassy - Metaverse Wind (Peanut Butter) - 100 g.jpg"], "review": null},
+  {"id": "espresso-embassy-metaverse-fire-house-blend-ribang-gayo-x-seriburaja-200-g", "name": "Metaverse Fire House Blend (Ribang Gayo x Seriburaja)", "roastery": "espresso-embassy", "category": "Espresso Based", "origin": {"text": "50% Ribang Gayo Musara (Aceh) x 50% Seriburaja (North Sumatra)", "island": "Sumatra"}, "process": "Wet Hull & Natural", "processGroups": ["Natural", "Wet-hulled"], "variety": "Mixed varieties", "roast": "Espresso", "size": "200 g", "price": 68500, "normalPrice": 93500, "notes": "Milk: Cranberry chocolate pie. Espresso: Starfruit, White grape, Lychee, Cacao nibs", "altitude": "1,200-1,600 masl", "source": "Tokopedia", "link": "https://www.tokopedia.com/theespressoembassy/metaverse-fire-house-blend-espresso-50-50-ribang-gayo-x-seriburaja-full-arabica-1731077779019761054", "checked": "2026-12-09", "image": "assets/beans/Metaverse Fire House Blend (Ribang Gayo x Seriburaja) - 200 g.jpg", "imageAlts": ["assets/beans/Metaverse Fire House Blend (Ribang Gayo x Seriburaja) - 200 g.jpeg", "assets/beans/Metaverse Fire House Blend (Ribang Gayo x Seriburaja) - 200 g.png", "assets/beans/Espresso Embassy - Metaverse Fire House Blend (Ribang Gayo x Seriburaja) - 200 g.jpg"], "review": null},
+  {"id": "espresso-embassy-metaverse-earth-house-blend-50-arabica-50-robusta-200-g", "name": "Metaverse Earth House Blend (50% Arabica / 50% Robusta)", "roastery": "espresso-embassy", "category": "Espresso Based", "origin": {"text": "50% Arabica Flores / 50% Fine Robusta Temanggung", "island": "Multi-origin blend"}, "process": "Full Washed (Arabica) / Natural (Robusta)", "processGroups": ["Washed", "Natural"], "variety": "Arabica & Robusta", "roast": "Espresso", "size": "200 g", "price": 30000, "normalPrice": 55000, "notes": "Milk: Classic chocolate. Espresso: Chocolate, Berries, Herbs, Spice", "altitude": null, "source": "Tokopedia", "link": "https://www.tokopedia.com/theespressoembassy/metaverse-earth-house-blend-espresso-50-arabica-50-robusta-1731077801734407582", "checked": "2026-12-09", "image": "assets/beans/Metaverse Earth House Blend (50 Arabica 50 Robusta) - 200 g.jpg", "imageAlts": ["assets/beans/Metaverse Earth House Blend (50 Arabica 50 Robusta) - 200 g.jpeg", "assets/beans/Metaverse Earth House Blend (50 Arabica 50 Robusta) - 200 g.png", "assets/beans/Espresso Embassy - Metaverse Earth House Blend (50 Arabica 50 Robusta) - 200 g.jpg"], "review": null},
+  {"id": "espresso-embassy-ribang-gayo-musara-hollow-musara-100-g", "name": "Ribang Gayo Musara (Hollow Musara)", "roastery": "espresso-embassy", "category": "Indonesia Specialty", "origin": {"text": "Pantan Musara, Aceh", "island": "Sumatra"}, "process": "Natural", "processGroups": ["Natural"], "variety": "Ateng, Bourbon, P88", "roast": null, "size": "100 g", "price": 68500, "normalPrice": 93500, "notes": "Apple, Berries, Lychee, Mango, Melon, Orange, Pineapple, Milky chocolate", "altitude": "1,600-1,700 masl", "source": "Tokopedia", "link": "https://www.tokopedia.com/theespressoembassy/ribang-gayo-musara-hollow-musara-biji-kopi-arabika-100gr-0cb02", "checked": "2026-12-09", "image": "assets/beans/Ribang Gayo Musara (Hollow Musara) - 100 g.jpg", "imageAlts": ["assets/beans/Ribang Gayo Musara (Hollow Musara) - 100 g.jpeg", "assets/beans/Ribang Gayo Musara (Hollow Musara) - 100 g.png", "assets/beans/Espresso Embassy - Ribang Gayo Musara (Hollow Musara) - 100 g.jpg"], "review": null},
+  {"id": "espresso-embassy-ijen-lestari-musim-11-carbonic-maceration-100-g", "name": "Ijen Lestari Musim 11 Carbonic Maceration", "roastery": "espresso-embassy", "category": "Indonesia Specialty", "origin": {"text": "Ijen, East Java", "island": "Java"}, "process": "Carbonic Maceration Natural", "processGroups": ["Natural", "Experimental fermentation"], "variety": "USDA 762", "roast": null, "size": "100 g", "price": 90000, "normalPrice": 115000, "notes": "Red cherry, Blackcurrant, Hibiscus, Guava, Cola, Dark chocolate", "altitude": "1,400-1,500 masl", "source": "Tokopedia", "link": "https://www.tokopedia.com/theespressoembassy/ijen-lestari-carbonic-maceration-specialty-coffee-biji-kopi-arabika-100gr-0fda4", "checked": "2026-12-09", "image": "assets/beans/Ijen Lestari Musim 11 Carbonic Maceration - 100 g.jpg", "imageAlts": ["assets/beans/Ijen Lestari Musim 11 Carbonic Maceration - 100 g.jpeg", "assets/beans/Ijen Lestari Musim 11 Carbonic Maceration - 100 g.png", "assets/beans/Espresso Embassy - Ijen Lestari Musim 11 Carbonic Maceration - 100 g.jpg"], "review": null},
+  {"id": "espresso-embassy-home-brewers-box-set-indonesia-series-3-cans-3-x-50-g", "name": "Home Brewers Box Set - Indonesia Series (3 cans)", "roastery": "espresso-embassy", "category": "Gift Set", "origin": {"text": "Pollung Seriburaja + Ribang Gayo Musara + Gayo Lues", "island": "Sumatra"}, "process": "Wet Hulled / Natural / Giling Basah mango fermentation", "processGroups": ["Natural", "Wet-hulled", "Experimental fermentation"], "variety": null, "roast": null, "size": "3 x 50 g", "price": 195000, "normalPrice": 220000, "notes": null, "altitude": null, "source": "Tokopedia", "link": "https://www.tokopedia.com/theespressoembassy/home-brewers-box-set-specialty-coffee-series-3-cans-indonesia-ba2d8", "checked": "2026-12-09", "image": "assets/beans/Home Brewers Box Set - Indonesia Series (3 cans) - 3 x 50 g.jpg", "imageAlts": ["assets/beans/Home Brewers Box Set - Indonesia Series (3 cans) - 3 x 50 g.jpeg", "assets/beans/Home Brewers Box Set - Indonesia Series (3 cans) - 3 x 50 g.png", "assets/beans/Espresso Embassy - Home Brewers Box Set - Indonesia Series (3 cans) - 3 x 50 g.jpg"], "review": null},
+  {"id": "espresso-embassy-sumatra-pollung-seriburaja-hershey-blueberries-100-g", "name": "Sumatra Pollung Seriburaja (Hershey Blueberries)", "roastery": "espresso-embassy", "category": "Indonesia Specialty", "origin": {"text": "Pollung, North Sumatra", "island": "Sumatra"}, "process": "Wet Hulled", "processGroups": ["Wet-hulled"], "variety": "Sigararutang, Typica, Lini-S", "roast": null, "size": "100 g", "price": 63000, "normalPrice": 88000, "notes": "Berries, Blackcurrant, Chocolate, Citrus, Floral, Herbs", "altitude": "1,500-1,700 masl", "source": "Tokopedia", "link": "https://www.tokopedia.com/theespressoembassy/kopi-arabika-sumatra-pollung-seriburaja-wet-hulled-100gr-cca6d", "checked": "2026-12-09", "image": "assets/beans/Sumatra Pollung Seriburaja (Hershey Blueberries) - 100 g.jpg", "imageAlts": ["assets/beans/Sumatra Pollung Seriburaja (Hershey Blueberries) - 100 g.jpeg", "assets/beans/Sumatra Pollung Seriburaja (Hershey Blueberries) - 100 g.png", "assets/beans/Espresso Embassy - Sumatra Pollung Seriburaja (Hershey Blueberries) - 100 g.jpg"], "review": null},
+  {"id": "espresso-embassy-tuang-flores-manggarai-dark-room-fermentation-100-g", "name": "Tuang Flores Manggarai (Dark Room Fermentation)", "roastery": "espresso-embassy", "category": "Indonesia Specialty", "origin": {"text": "Mbohang, Manggarai, Flores", "island": "Flores"}, "process": "Darkroom Fermentation", "processGroups": ["Experimental fermentation"], "variety": "Kartika", "roast": null, "size": "100 g", "price": 96000, "normalPrice": 121000, "notes": "Berry, Candy, Cocoa, Grape, Lychee, Stone fruit, Strawberry", "altitude": "1,500 masl", "source": "Tokopedia", "link": "https://www.tokopedia.com/theespressoembassy/tuang-manggarai-anerobic-natural-kitkat-strawberry-biji-kopi-arabika-100g-1e2f7", "checked": "2026-12-09", "image": "assets/beans/Tuang Flores Manggarai (Dark Room Fermentation) - 100 g.jpg", "imageAlts": ["assets/beans/Tuang Flores Manggarai (Dark Room Fermentation) - 100 g.jpeg", "assets/beans/Tuang Flores Manggarai (Dark Room Fermentation) - 100 g.png", "assets/beans/Espresso Embassy - Tuang Flores Manggarai (Dark Room Fermentation) - 100 g.jpg"], "review": null}
 ];

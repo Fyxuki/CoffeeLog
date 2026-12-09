@@ -11,7 +11,7 @@
   const byName = (a, b) => a.name.localeCompare(b.name);
 
   /* ---------- State (remembered in this browser) ---------- */
-  const EMPTY_FILTERS = () => ({ region: [], taste: [], city: [], process: [], show: [] });
+  const EMPTY_FILTERS = () => ({ island: [], taste: [], city: [], process: [], category: [] });
   const state = {
     beans: { q: "", filters: EMPTY_FILTERS(), sort: "az" },
     roastery: { q: "", sort: "az" }
@@ -21,21 +21,20 @@
     if (saved.beans && saved.beans.sort) state.beans.sort = saved.beans.sort;
     if (saved.beans && saved.beans.filters) for (const k in state.beans.filters) if (Array.isArray(saved.beans.filters[k])) state.beans.filters[k] = saved.beans.filters[k];
     if (saved.roastery && saved.roastery.sort) state.roastery.sort = saved.roastery.sort;
-    state.beans.filters.show = state.beans.filters.show.filter((v) => ["cupped", "90"].includes(v));   // drop removed options
   } catch (e) {}
   const save = () => { try { localStorage.setItem("surya-journal", JSON.stringify(state)); } catch (e) {} };
 
   /* ---------- Sorting options ---------- */
-  const BEAN_SORTS = [["az", "Name A–Z"], ["za", "Name Z–A"], ["location", "Roastery location"], ["origin", "Origin island"], ["score", "Highest score"], ["newest", "Recently logged"]];
-  const ROASTERY_SORTS = [["az", "Name A–Z"], ["za", "Name Z–A"], ["location", "Location (city, area)"], ["beans", "Most beans logged"]];
+  const BEAN_SORTS = [["az", "Name A–Z"], ["za", "Name Z–A"], ["location", "Roastery location"], ["origin", "Origin"], ["price", "Price: low to high"], ["price-desc", "Price: high to low"]];
+  const ROASTERY_SORTS = [["az", "Name A–Z"], ["za", "Name Z–A"], ["location", "Location (city, area)"], ["beans", "Most coffees listed"]];
 
   const beanSorters = {
     az: byName,
     za: (a, b) => b.name.localeCompare(a.name),
     location: (a, b) => (roasteryOf(a).city + roasteryOf(a).area).localeCompare(roasteryOf(b).city + roasteryOf(b).area) || byName(a, b),
     origin: (a, b) => a.origin.island.localeCompare(b.origin.island) || byName(a, b),
-    score: (a, b) => (b.review?.score || 0) - (a.review?.score || 0) || byName(a, b),
-    newest: (a, b) => b.logged.localeCompare(a.logged)
+    price: (a, b) => (a.price ?? Infinity) - (b.price ?? Infinity) || byName(a, b),
+    "price-desc": (a, b) => (b.price ?? -1) - (a.price ?? -1) || byName(a, b)
   };
   const roasterySorters = {
     az: byName,
@@ -46,24 +45,24 @@
 
   /* ---------- Beans "Filters" dropdown ----------
      One panel with three sections: Origins, Taste, Roastery & process. */
-  const SHOW_OPTIONS = [["cupped", "Only cupped beans"], ["90", "Score 90+"]];
-  const ISLAND_ORDER = ["Sumatra", "Java", "Bali", "Sulawesi", "Flores", "Papua"];
-  const islandRank = (i) => { const n = ISLAND_ORDER.indexOf(i); return n < 0 ? 99 : n; };
-  const tasteOf = (b) => TASTES.filter((t) => b.notes.some((n) => t.words.some((w) => n.toLowerCase().includes(w)))).map((t) => t.id);
+  const ISLAND_ORDER = ["Sumatra", "Java", "Bali", "Sulawesi", "Flores", "Papua", "Indonesia (mixed)", "Multi-origin blend", "Outside Indonesia", "Not stated"];
+  const PROCESS_ORDER = ["Washed", "Natural", "Honey", "Wet-hulled", "Experimental fermentation", "Decaf", "Other", "Not stated"];
+  const rank = (order) => (a, b) => { const x = order.indexOf(a), y = order.indexOf(b); return (x < 0 ? 99 : x) - (y < 0 ? 99 : y) || a.localeCompare(b); };
+  const count = (fn) => (v) => [v, v, String(BEANS.filter((b) => fn(b, v)).length)];
+  const wordRe = (w) => new RegExp("(^|[^a-z])" + w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i");   // match at the start of a word
+  const TASTE_RE = TASTES.map((t) => ({ id: t.id, res: t.words.map(wordRe) }));
+  const tasteOf = (b) => TASTE_RE.filter((t) => b.notes && t.res.some((re) => re.test(b.notes))).map((t) => t.id);
   const SECTIONS = () => [
-    { id: "origin", title: "Origins", groups:
-      unique(BEANS.map((b) => b.origin.island)).sort((a, b) => islandRank(a) - islandRank(b) || a.localeCompare(b)).map((island) => ({
-        key: "region", title: island === "Blend" ? "Blends" : island,
-        options: unique(BEANS.filter((b) => b.origin.island === island).map((b) => b.origin.region))
-          .map((r) => [r, r, `${BEANS.filter((b) => b.origin.region === r).length}`])
-      })) },
-    { id: "taste", title: "Taste", groups: [
-      { key: "taste", title: "Flavour family", options: TASTES.map((t) => [t.id, t.name, t.words.slice(0, 4).join(", ")]) }
+    { id: "origin", title: "Origins", groups: [
+      { key: "island", title: "Where it's from", options: unique(BEANS.map((b) => b.origin.island)).sort(rank(ISLAND_ORDER)).map(count((b, v) => b.origin.island === v)) }
     ] },
-    { id: "more", title: "Roastery & process", groups: [
-      { key: "city", title: "Roastery city", options: unique(ROASTERIES.map((r) => r.city)).map((v) => [v, v]) },
-      { key: "process", title: "Process", options: unique(BEANS.map((b) => b.process)).map((v) => [v, v]) },
-      { key: "show", title: "Show", options: SHOW_OPTIONS }
+    { id: "taste", title: "Taste", groups: [
+      { key: "taste", title: "Flavour family", options: TASTES.filter((t) => BEANS.some((b) => tasteOf(b).includes(t.id))).map((t) => [t.id, t.name, t.words.slice(0, 4).join(", ")]) }
+    ] },
+    { id: "more", title: "Roastery, process & type", groups: [
+      { key: "city", title: "Roastery city", options: unique(ROASTERIES.map((r) => r.city)).map(count((b, v) => roasteryOf(b).city === v)) },
+      { key: "process", title: "Process", options: unique(BEANS.flatMap((b) => b.processGroups)).sort(rank(PROCESS_ORDER)).map(count((b, v) => b.processGroups.includes(v))) },
+      { key: "category", title: "Type", options: unique(BEANS.map((b) => b.category || "Not stated")).map(count((b, v) => (b.category || "Not stated") === v)) }
     ] }
   ];
   const allGroups = () => SECTIONS().flatMap((x) => x.groups);
@@ -71,22 +70,20 @@
   function beanMatches(b, f, q) {
     const r = roasteryOf(b);
     const has = (k, v) => !f[k].length || f[k].includes(v);
-    const show = f.show;
-    return has("city", r.city) && has("region", b.origin.region) && has("process", b.process) &&
+    return has("city", r.city) && has("island", b.origin.island) && has("category", b.category || "Not stated") &&
+      (!f.process.length || b.processGroups.some((p) => f.process.includes(p))) &&
       (!f.taste.length || tasteOf(b).some((t) => f.taste.includes(t))) &&
-      (!show.includes("cupped") || !!b.review) &&
-      (!show.includes("90") || (b.review && b.review.score >= 90)) &&
-      (!q || [b.name, r.name, b.origin.region, b.origin.island, b.process, b.variety, ...b.notes].join(" ").toLowerCase().includes(q));
+      (!q || [b.name, r.name, b.category, b.origin.text, b.origin.island, b.process, b.variety, b.roast, b.notes].join(" ").toLowerCase().includes(q));
   }
 
   /* ---------- HOME ---------- */
   function renderHome() {
     const cities = unique(ROASTERIES.map((r) => r.city));
-    const cupped = BEANS.filter((b) => b.review);
+    const singles = BEANS.filter((b) => /single origin|specialty/i.test(b.category || "") && !/espresso/i.test(b.category || ""));
     $("#home-stats").innerHTML = [
-      [ROASTERIES.length, "roasteries"], [BEANS.length, "beans logged"], [cupped.length, "cupped and scored"], [cities.length, "cities: " + cities.join(" & ")]
+      [ROASTERIES.length, "roasteries"], [BEANS.length, "coffees listed"], [singles.length, "single-origin & specialty lots"], [cities.length, "cities: " + cities.join(" & ")]
     ].map(([n, l]) => `<div class="stat"><b>${esc(n)}</b><span>${l}</span></div>`).join("");
-    const latest = [...BEANS].sort(beanSorters.newest).slice(0, 4);
+    const latest = ROASTERIES.flatMap((r) => beansOf(r).filter((b) => b.notes).slice(0, 2)).slice(0, 4);   // a few from each roastery
     $("#home-beans").innerHTML = latest.map((b) => BeanCard(b, Account.has(b.id))).join("");
     const featured = [...ROASTERIES].sort(roasterySorters.beans).slice(0, 4);
     $("#home-roasteries").innerHTML = featured.map(RoasteryCard).join("");
@@ -124,6 +121,15 @@
     $("#filter-panel").hidden = !panelOpen;
     renderBeanTools();
   }
+
+  /* ---------- Missing photos: try the next file name, then the drawn bag ---------- */
+  document.addEventListener("error", (e) => {
+    const img = e.target;
+    if (!(img instanceof HTMLImageElement) || !img.hasAttribute("data-ph")) return;
+    const alts = (img.dataset.alts || "").split("|").filter(Boolean);
+    if (alts.length) { img.dataset.alts = alts.slice(1).join("|"); img.src = alts[0]; return; }
+    img.outerHTML = BagPlaceholder(img.dataset.ph);
+  }, true);
 
   /* ---------- HOME HERO: pictures that slide on their own (js/data/hero.js) ----------
      Moves every 5 s. Swipe on phone, or drag with the mouse on PC; it carries on after. */

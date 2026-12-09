@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CoffeeLog Coffee Journal</title>
-<meta name="claude:search" content="A journal and catalogue of Indonesian specialty coffee, starting with roasteries in Bandung and Jakarta. Visitors browse a roastery list and a bean list as picture cards, sort them A–Z or by location, filter by origin region, taste family, city and process, open a bean's cupping review with scores, Agtron roast colour and tasting notes, and read a coffee glossary, and sign in to keep a wishlist of beans. Clean white design with a black top bar, brown logo and a full-width sliding banner of coffee bean pictures, like a coffee logbook or directory.">
+<meta name="claude:search" content="A journal and catalogue of Indonesian specialty coffee, starting with roasteries in Bandung and Jakarta. Visitors browse a roastery list and a bean list as picture cards, sort them A–Z or by location, filter by origin, taste family, city, process and type, open a coffee to see its price, origin, process, variety, altitude and roaster's notes with a link to the shop listing, and read a coffee glossary, and sign in to keep a wishlist of beans. Clean white design with a black top bar, brown logo and a full-width sliding banner of coffee bean pictures, like a coffee logbook or directory.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/styles.css">
@@ -14,7 +14,7 @@
 <!-- ================= HEADER ================= -->
 <div class="top-nav"><div class="wrap">
   <span class="top-note">A journal of Indonesian coffee · Bandung &amp; Jakarta</span>
-  <span class="top-note">Sample data</span>
+  <span class="top-note">Prices checked 9 Dec 2026</span>
 </div></div>
 
 <header class="nav"><div class="wrap">
@@ -58,7 +58,7 @@
     <div class="stats" id="home-stats"></div>
   </div>
   <div class="wrap band">
-    <div class="section-head"><h2>Recently logged beans</h2><a class="more" href="#beans">All beans →</a></div>
+    <div class="section-head"><h2>From the catalogue</h2><a class="more" href="#beans">All beans →</a></div>
     <div class="grid" id="home-beans"></div>
   </div>
   <div class="band band-soft"><div class="wrap">
@@ -69,7 +69,7 @@
 
 <!-- ================= ROASTERY ================= -->
 <section data-page="roastery" hidden><div class="wrap band">
-  <div class="page-head"><h1>Roasteries</h1><p class="muted">Independent roasteries in Bandung and Jakarta. Tap one to see the beans logged from it.</p></div>
+  <div class="page-head"><h1>Roasteries</h1><p class="muted">Independent roasteries in Bandung and Jakarta. Tap one to see the coffees it sells.</p></div>
   <div class="toolbar">
     <input type="search" id="roastery-q" placeholder="Search roastery or area" aria-label="Search roasteries">
     <div id="roastery-sort"></div>
@@ -80,7 +80,7 @@
 
 <!-- ================= BEANS ================= -->
 <section data-page="beans" hidden><div class="wrap band">
-  <div class="page-head"><h1>Beans</h1><p class="muted">Every bag in the journal. Tap a bean for its cupping notes.</p></div>
+  <div class="page-head"><h1>Beans</h1><p class="muted">Every coffee listed by the roasteries, one card per bag size. Tap one for origin, process, notes and price.</p></div>
   <div class="toolbar filter-bar">
     <input type="search" id="bean-q" placeholder="Search bean, roastery, flavor" aria-label="Search beans">
     <button class="btn drop-btn" id="filter-toggle" aria-expanded="false" aria-controls="filter-panel">Filters ▾</button>
@@ -182,7 +182,7 @@
 <footer><div class="wrap">
   <div><img src="assets/logo.png" alt="CoffeeLog"></div>
   <nav class="foot-links"><a href="#home">Home</a><a href="#roastery">Roastery</a><a href="#beans">Beans</a><a href="#glossary">Glossary</a><a href="#contact">Contact Us</a></nav>
-  <div>© 2026 CoffeeLog · Indonesian coffee journal · Prototype with sample data</div>
+  <div>© 2026 CoffeeLog · Indonesian coffee journal · Prices from official shops, checked 9 Dec 2026</div>
 </div></footer>
 
 <dialog id="modal" aria-labelledby="modal-title">

@@ -28,12 +28,12 @@ assets/logo.png, assets/hero/Hero-N.jpg (Home slides, listed in js/data/hero.js)
 ```
 
 ## Adding a bean
-1. Save the photo as `assets/beans/Beans-23.jpg` (next free number). Portrait 4:5 works best.
-2. In `js/data/beans.js` copy one `{ ... }` block, change the values and set `image: "assets/beans/Beans-23.jpg"`.
+1. Save the photo as `assets/beans/Beans-41.jpg` (next free number). Portrait 4:5 works best.
+2. In `js/data/beans.js` copy one line (one coffee listing), change the values and set `image: "assets/beans/Beans-41.jpg"`.
 
 ## Adding a roastery
-1. Save the photo as `assets/roastery/Roastery-17.jpg`. Landscape 16:10 works best.
-2. In `js/data/roasteries.js` copy one line, change the values and set `image: "assets/roastery/Roastery-17.jpg"`.
+1. Save the photo as `assets/roastery/Roastery-3.jpg`. Landscape 16:10 works best.
+2. In `js/data/roasteries.js` copy one line, change the values and set `image: "assets/roastery/Roastery-3.jpg"`.
 
 All roasteries, beans and scores in this version are sample data.
 
@@ -52,3 +52,7 @@ Visitors can create an account, log in and save beans to a wishlist. Accounts ar
 5. Upload the site again. The Menu now shows **Log in / Sign up**.
 
 Note: free Supabase projects pause after about a week without visits; wake it from the Supabase dashboard. Accounts don't work inside the Claude artifact preview (it blocks outside connections); they work on GitHub Pages.
+
+## Data source
+
+Roasteries and coffees come from the catalogue spreadsheet (official Tokopedia stores of Herd Coffee Roaster and The Espresso Embassy, checked 9 Dec 2026). Each bag size is its own entry. Fields a listing doesn't state are `null` and show as "Not stated". No coffee has been cupped yet, so there are no scores (`review: null`). Products have no photos yet, so the site draws a placeholder bag.

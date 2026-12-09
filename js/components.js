@@ -12,6 +12,11 @@ const rupiah = (n) => (n ? "Rp " + Number(n).toLocaleString("id-ID") : "—");
 const roasteryOf = (bean) => ROASTERIES.find((r) => r.id === bean.roastery) || { name: "Unknown roastery", city: "—", area: "" };
 const beansOf = (roastery) => BEANS.filter((b) => b.roastery === roastery.id);
 const scoreLabel = (s) => (s >= 94 ? "Exceptional" : s >= 90 ? "Outstanding" : s >= 87 ? "Very good" : "Good");
+const orNA = (v) => (v == null || v === "" ? `<span class="muted">Not stated</span>` : esc(v));
+/* Price as listed, with the crossed-out normal price when there is one */
+const PriceTag = (b) => b.price == null ? "Price not listed"
+  : `${rupiah(b.price)}${b.normalPrice && b.normalPrice !== b.price ? ` <s class="muted">${rupiah(b.normalPrice)}</s>` : ""}`;
+const sinceText = (r) => (r.since ? ` · since ${r.since}` : "");
 const formatDate = (d) => { const [y, m, day] = d.split("-").map(Number); return new Date(y, m - 1, day).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }); };
 const initials = (name) => name.split(/\s+/).filter((w) => /^[A-Za-z]/.test(w)).slice(0, 2).map((w) => w[0]).join("").toUpperCase();
 
@@ -43,12 +48,17 @@ function ShopPlaceholder(name) {
     </svg>
   </div>`;
 }
-const BeanImage = (b) => (b.image ? `<img src="${esc(b.image)}" alt="${esc(b.name)}" loading="lazy">` : BagPlaceholder(b.name));
+/* File names have spaces and brackets, so each part of the path is URL-encoded.
+   If a photo is missing, app.js tries data-alts in turn, then draws the bag. */
+const urlPath = (p) => p.split("/").map(encodeURIComponent).join("/");
+const BeanImage = (b) => (b.image
+  ? `<img src="${esc(urlPath(b.image))}" alt="${esc(b.name)}" loading="lazy" data-alts="${esc((b.imageAlts || []).map(urlPath).join("|"))}" data-ph="${esc(b.name)}">`
+  : BagPlaceholder(b.name));
 const RoasteryImage = (r) => (r.image ? `<img src="${esc(r.image)}" alt="${esc(r.name)}" loading="lazy">` : ShopPlaceholder(r.name));
 
 /* ---------- Score badge ---------- */
 function ScoreBadge(review, size = "") {
-  if (!review) return `<div class="score score-none ${size}" title="Not cupped yet"><span>Not<br>cupped</span></div>`;
+  if (!review) return "";            // no badge until a bean has been cupped
   return `<div class="score ${size}" title="${scoreLabel(review.score)}"><b>${review.score}</b><span>pts</span></div>`;
 }
 
@@ -72,7 +82,8 @@ function BeanCard(b, wished = false) {
     <div class="card-body">
       <a class="card-title" href="#bean-${esc(b.id)}">${esc(b.name)}</a>
       <div class="muted small">${esc(r.name)} · ${esc(r.city)}</div>
-      <div class="tags"><span class="tag">${esc(b.origin.region)}${b.origin.island !== "Blend" ? ", " + esc(b.origin.island) : ""}</span><span class="tag tag-p">${esc(b.process)}</span></div>
+      <div class="card-price">${b.size ? `<span>${esc(b.size)}</span> · ` : ""}${PriceTag(b)}</div>
+      <div class="tags"><span class="tag">${esc(b.origin.island)}</span>${b.category ? `<span class="tag tag-p">${esc(b.category)}</span>` : ""}</div>
       ${WishButton(b.id, wished, "btn-sm")}
     </div>
   </article>`;
@@ -85,8 +96,8 @@ function RoasteryCard(r) {
     <div class="card-img card-img-wide">${RoasteryImage(r)}</div>
     <div class="card-body">
       <span class="card-title">${esc(r.name)}</span>
-      <div class="muted small">${esc(r.area)}, ${esc(r.city)} · since ${r.since}</div>
-      <div class="small">${n} bean${n === 1 ? "" : "s"} logged</div>
+      <div class="muted small">${esc(r.area)}, ${esc(r.city)}${sinceText(r)}</div>
+      <div class="small">${n} coffee${n === 1 ? "" : "s"} listed</div>
     </div>
   </a>`;
 }
@@ -129,15 +140,17 @@ function BeanDetail(b, wished = false) {
       <a class="muted small" href="#roastery-${esc(b.roastery)}">${esc(r.name)} · ${esc(r.area)}, ${esc(r.city)} →</a>
       <h2 id="modal-title">${esc(b.name)}</h2>
       ${rv ? `<p class="verdict">${rv.score} points · ${scoreLabel(rv.score)}</p>` : `<p class="muted">Not cupped yet</p>`}
+      <p class="detail-price">${b.size ? esc(b.size) + " · " : ""}${PriceTag(b)}</p>
       <div class="facts">
-        <div><span>Origin</span>${esc(b.origin.region)}${b.origin.island !== "Blend" ? ", " + esc(b.origin.island) : ""}</div>
-        <div><span>Process</span>${esc(b.process)}</div>
-        <div><span>Variety</span>${esc(b.variety)}</div>
-        <div><span>Roast level</span>${esc(b.roast)}</div>
-        <div><span>Bag</span>${b.weight} g · ${rupiah(b.price)}</div>
-        <div><span>Logged</span>${formatDate(b.logged)}</div>
+        <div><span>Type</span>${orNA(b.category)}</div>
+        <div><span>Origin</span>${orNA(b.origin.text)}</div>
+        <div><span>Process</span>${orNA(b.process)}</div>
+        <div><span>Variety</span>${orNA(b.variety)}</div>
+        <div><span>Roast</span>${orNA(b.roast)}</div>
+        <div><span>Altitude</span>${orNA(b.altitude)}</div>
       </div>
-      <div><h3>Roaster's notes</h3><p>${b.notes.map(esc).join(", ")}</p></div>
+      <div><h3>Roaster's notes</h3><p>${orNA(b.notes)}</p></div>
+      ${b.link ? `<p class="small muted">Price checked ${b.checked ? formatDate(b.checked) : ""} on ${esc(b.source || "the shop")}. <a href="${esc(b.link)}" target="_blank" rel="noopener">View listing →</a></p>` : ""}
       ${rv ? `
       <div><h3>Cupping scores</h3>${RatingBars(rv)}</div>
       <div><h3>Roast colour (Agtron)</h3>
@@ -156,15 +169,16 @@ function RoasteryDetail(r) {
   return `<div class="detail detail-roastery">
     <div class="detail-img">${RoasteryImage(r)}</div>
     <div class="detail-body">
-      <span class="muted small">${esc(r.area)}, ${esc(r.city)} · since ${r.since}</span>
+      <span class="muted small">${esc(r.area)}, ${esc(r.city)}${sinceText(r)}</span>
       <h2 id="modal-title">${esc(r.name)}</h2>
       <p>${esc(r.about)}</p>
-      <h3>Beans logged (${list.length})</h3>
+      <p class="small">${r.shop ? `<a href="${esc(r.shop)}" target="_blank" rel="noopener">Official shop →</a>` : ""}${r.website ? ` &nbsp; <a href="${esc(r.website)}" target="_blank" rel="noopener">Website →</a>` : ""}</p>
+      <h3>Coffees listed (${list.length})</h3>
       ${list.length ? `<div class="mini-list">${list.map((b) => `
         <a href="#bean-${esc(b.id)}" class="mini">
           <span class="mini-img">${BeanImage(b)}</span>
-          <span><b>${esc(b.name)}</b><br><span class="muted small">${esc(b.process)} · ${b.review ? b.review.score + " pts" : "not cupped"}</span></span>
-        </a>`).join("")}</div>` : `<p class="muted">No beans logged yet.</p>`}
+          <span><b>${esc(b.name)}</b><br><span class="muted small">${b.size ? esc(b.size) + " · " : ""}${b.price != null ? rupiah(b.price) : "price not listed"}</span></span>
+        </a>`).join("")}</div>` : `<p class="muted">No coffees listed yet.</p>`}
     </div>
   </div>`;
 }
