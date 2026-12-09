@@ -66,6 +66,9 @@ const Account = (() => {
   function render() {
     const link = $("#menu-account");
     link.textContent = user ? `Account · ${nameOf(user)}` : "Log in / Sign up";
+    const nav = $("#nav-login");                          // header button: "Log in" or the account name
+    nav.textContent = user ? nameOf(user) : "Log in";
+    nav.title = user ? "Your account" : "Log in or sign up";
     if (user) {
       $("#acct-name").textContent = nameOf(user);
       $("#acct-email").textContent = user.email || "";
@@ -119,13 +122,7 @@ const Account = (() => {
     if (error) return say(error.message, true);
     f.reset(); view = "login"; render(); say("Password changed. You're logged in.");
   }
-  async function onName(ev) {
-    ev.preventDefault(); const f = ev.target; busy(f, true);
-    const { data, error } = await sb.auth.updateUser({ data: { name: f.name.value.trim() } });
-    busy(f, false);
-    if (error) return say(error.message, true);
-    user = data.user; render(); f.reset(); say("Name saved.");
-  }
+
 
   async function init() {
     document.addEventListener("click", (ev) => {
@@ -163,7 +160,6 @@ const Account = (() => {
     $("#acct-signup").addEventListener("submit", onSignup);
     $("#acct-forgot").addEventListener("submit", onForgot);
     $("#acct-recover").addEventListener("submit", onRecover);
-    $("#acct-rename").addEventListener("submit", onName);
     document.addEventListener("click", async (ev) => {
       const t = ev.target.closest("[data-acct-tab], #acct-forgot-link, #acct-back, #acct-logout, #acct-resend");
       if (!t) return;
