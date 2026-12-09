@@ -27,3 +27,19 @@ Tokopedia store (the `shop` field in `js/data/roasteries.js`).
    (one photo per coffee; every size of it uses the same file).
 5. `python3 tools/catalog_sync.py apply patch.json`, check the beans count, commit to
    `main` and push (GitHub Pages deploys on push).
+
+## Notes from the first run (10 Dec 2026)
+
+- The store page only renders 10 cards, but its HTML carries the full list: in the
+  browser tab, `fetch('/<shop>/product?perpage=80')`, cut out the JSON after
+  `window.__cache=`, and read every key ending `.data.N` (name, product_url) with its
+  `.data.N.price.text_idr` and `.data.N.campaign` (original price). Page 2 is
+  `/<shop>/product/page/2?perpage=80` while `.links.next` is set.
+- Fugol and Morning Person serve a client-rendered page with an empty cache, so
+  their list could not be read this way. Retry later or read product pages.
+- The list price is the listing's default variant, not always the smallest size.
+  Only update a price directly when the listing has one size on the site; for
+  multi-size listings a list price that equals one of the sizes is not a change.
+- Many store cards are not roasted coffee (green beans, merch, grinders, bundles,
+  samples, packaging) or duplicate listings of a coffee already on the site.
+  Only add a listing when it is a roasted coffee the site does not have yet.
