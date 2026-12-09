@@ -7,7 +7,7 @@ Tokopedia store (the `shop` field in `js/data/roasteries.js`).
    end, and collect every product card: `{roastery, id, href, name, price, normal}`
    (`id` = the long number in the product URL; `price` = first Rp price, `normal` =
    the crossed-out one). Skip merch, water, tools, drip bags, cold brew, samples,
-   tasting kits and wholesale (5 kg / 10 kg).
+   tasting kits. Keep wholesale bags (5 kg / 10 kg).
 2. `python3 tools/catalog_sync.py diff scrape.json` lists price changes, new listings
    and listings no longer shown (often sold out: report them, don't delete them).
 3. For each new listing, open the product page and read origin, process, variety,
