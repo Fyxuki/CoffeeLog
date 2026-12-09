@@ -13,6 +13,9 @@ Tokopedia store (the `shop` field in `js/data/roasteries.js`).
 3. For each new listing, open the product page and read origin, process, variety,
    roast, bag sizes and prices, roaster's notes, altitude, producer. Write one bean
    object per bag size with the same fields as `js/data/beans.js` (missing = `null`).
+   Give every bag size of the same coffee exactly the same `name` (and roastery):
+   js/data/group.js merges them into one card showing the smallest size, with a
+   size dropdown in the pop-up that switches price, link and photo.
    Pick `category`, `origin.island` and `processGroups` from values already used.
 4. Image: on the product page take the main 1600px `img`, draw it on a 1000x1000
    canvas, export `toDataURL('image/jpeg', 0.82)`, save the string to a file and run
