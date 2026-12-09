@@ -125,6 +125,49 @@
     renderBeanTools();
   }
 
+  /* ---------- HOME HERO: pictures that slide on their own (js/data/hero.js) ----------
+     Moves every 5 s. Swipe on phone, or drag with the mouse on PC; it carries on after. */
+  function initHero() {
+    const track = $("#hero-track"), n = HERO_IMAGES.length;
+    track.innerHTML = HERO_IMAGES.map((h, i) =>
+      `<figure class="hero-slide" aria-label="${i + 1} of ${n}"><img src="${esc(h.src)}" alt="${esc(h.alt)}" draggable="false" ${i ? 'loading="lazy"' : ""}></figure>`).join("");
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const width = () => Math.max(1, track.clientWidth);
+    let idx = 0, timer = null, settle = null, drag = null;
+    const go = (i, smooth = !reduce) => { idx = ((i % n) + n) % n; track.scrollTo({ left: idx * width(), behavior: smooth ? "smooth" : "auto" }); };
+    const restart = () => { clearInterval(timer); timer = setInterval(() => { if (basePage === "home" && !document.hidden && !drag) go(idx + 1); }, 5000); };
+
+    // touch swipes scroll natively; remember where they stop
+    track.addEventListener("scroll", () => { clearTimeout(settle); settle = setTimeout(() => { if (!drag) idx = Math.round(track.scrollLeft / width()); }, 160); }, { passive: true });
+    track.addEventListener("touchstart", restart, { passive: true });
+
+    // mouse drag on PC
+    track.addEventListener("pointerdown", (e) => {
+      if (e.pointerType !== "mouse" || e.button !== 0) return;
+      drag = { x: e.clientX, left: track.scrollLeft, moved: 0 };
+      track.classList.add("dragging"); track.setPointerCapture(e.pointerId);
+    });
+    track.addEventListener("pointermove", (e) => {
+      if (!drag) return;
+      const dx = e.clientX - drag.x; drag.moved = dx;
+      track.scrollLeft = drag.left - dx;
+    });
+    const endDrag = () => {
+      if (!drag) return;
+      const dx = drag.moved, start = Math.round(drag.left / width());
+      drag = null; track.classList.remove("dragging");
+      go(Math.abs(dx) > width() * 0.12 ? start + (dx < 0 ? 1 : -1) : start);
+      restart();
+    };
+    track.addEventListener("pointerup", endDrag);
+    track.addEventListener("pointercancel", endDrag);
+    track.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowRight" || e.key === "ArrowLeft") { e.preventDefault(); go(idx + (e.key === "ArrowRight" ? 1 : -1)); restart(); }
+    });
+    addEventListener("resize", () => go(idx, false));
+    restart();
+  }
+
   /* ---------- ROASTERY ---------- */
   function renderRoasteryTools() {
     $("#roastery-sort").innerHTML = SortSelect("roastery-sort-select", ROASTERY_SORTS, state.roastery.sort);
@@ -240,6 +283,7 @@
   $("#contact-form").addEventListener("submit", (e) => { e.preventDefault(); $("#contact-note").hidden = false; e.target.reset(); });
 
   Account.init();
+  initHero();
   renderAll();
   renderGlossary();
   route();

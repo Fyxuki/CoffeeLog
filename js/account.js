@@ -79,7 +79,12 @@ const Account = (() => {
     ev.preventDefault(); const f = ev.target; busy(f, true); say("Logging in…");
     const { error } = await sb.auth.signInWithPassword({ email: f.email.value.trim(), password: f.password.value });
     busy(f, false);
-    if (error) return say(error.message === "Invalid login credentials" ? "Email or password is not right." : error.message, true);
+    $("#acct-resend").hidden = true;
+    if (error && /not confirmed/i.test(error.message)) {
+      $("#acct-resend").hidden = false;
+      return say("This email isn't confirmed yet. Open the confirmation link in the email from Supabase (check spam), or press Resend.", true);
+    }
+    if (error) return say(error.message === "Invalid login credentials" ? "Email or password is not right. If you just signed up, confirm your email first." : error.message, true);
     f.reset(); say("You're logged in.");
   }
   async function onSignup(ev) {
@@ -141,14 +146,16 @@ const Account = (() => {
       if (event === "PASSWORD_RECOVERY") { view = "recover"; location.hash = "account"; }
       setTimeout(render, 0);
     });
-    const { data } = await sb.auth.getSession();
+    const { data, error: sessErr } = await sb.auth.getSession();
     user = data.session ? data.session.user : null;
     // A confirm or reset link comes back as ?code=…; tidy the address once Supabase has read it.
     if (/[?&](code|error)=/.test(location.search)) {
       const err = new URLSearchParams(location.search).get("error_description");
       history.replaceState(null, "", location.pathname + "#account");
       window.dispatchEvent(new HashChangeEvent("hashchange"));
-      if (err) say(err, true); else if (user && view !== "recover") say("Your email is confirmed. You're logged in.");
+      if (err) say(err + " Ask for a new link, or log in if you already confirmed.", true);
+      else if (user && view !== "recover") say("Your email is confirmed. You're logged in.");
+      else if (!user) say("Your email is confirmed. Log in below with your email and password.");
     }
     render(); loadWishlist();
 
@@ -158,12 +165,18 @@ const Account = (() => {
     $("#acct-recover").addEventListener("submit", onRecover);
     $("#acct-rename").addEventListener("submit", onName);
     document.addEventListener("click", async (ev) => {
-      const t = ev.target.closest("[data-acct-tab], #acct-forgot-link, #acct-back, #acct-logout");
+      const t = ev.target.closest("[data-acct-tab], #acct-forgot-link, #acct-back, #acct-logout, #acct-resend");
       if (!t) return;
       ev.preventDefault(); say("");
       if (t.dataset.acctTab) setView(t.dataset.acctTab);
       if (t.id === "acct-forgot-link") setView("forgot");
       if (t.id === "acct-back") setView("login");
+      if (t.id === "acct-resend") {
+        const email = $("#acct-login").email.value.trim();
+        if (!email) return say("Type your email above first.", true);
+        const { error } = await sb.auth.resend({ type: "signup", email, options: { emailRedirectTo: siteUrl() } });
+        return error ? say(error.message, true) : say("Sent a new confirmation email to " + email + ".");
+      }
       if (t.id === "acct-logout") { await sb.auth.signOut(); user = null; view = "login"; render(); say("You're logged out."); }
     });
   }

@@ -14,6 +14,7 @@ css/styles.css          all styling; colours and type sizes are at the top
 js/data/roasteries.js   ROASTERIES list  ← add roasteries here
 js/data/beans.js        BEANS list       ← add beans here
 js/data/glossary.js     GLOSSARY terms   ← add terms here
+js/data/hero.js         HERO_IMAGES      ← Home sliding pictures
 js/data/tastes.js       TASTES families  ← Taste dropdown on Beans (matched to bean notes)
 js/components.js        reusable card / detail components
 js/app.js               page switching, filters, sorting
@@ -23,7 +24,7 @@ js/vendor/supabase.js   Supabase client library (MIT), served from this site
 supabase-setup.sql      wishlist table + privacy rules, run once in Supabase
 assets/beans/           Beans-1.jpg, Beans-2.jpg, …   bean thumbnails
 assets/roastery/        Roastery-1.jpg, Roastery-2.jpg, … roastery thumbnails
-assets/logo.png, assets/banner-beans.jpg
+assets/logo.png, assets/hero/Hero-N.jpg (Home slides, listed in js/data/hero.js)
 ```
 
 ## Adding a bean

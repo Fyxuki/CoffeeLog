@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CoffeeLog Coffee Journal</title>
-<meta name="claude:search" content="A journal and catalogue of Indonesian specialty coffee, starting with roasteries in Bandung and Jakarta. Visitors browse a roastery list and a bean list as picture cards, sort them A–Z or by location, filter by origin region, taste family, city and process, open a bean's cupping review with scores, Agtron roast colour and tasting notes, and read a coffee glossary, and sign in to keep a wishlist of beans. Clean white design with a black top bar, brown logo and roasted-bean banner, like a coffee logbook or directory.">
+<meta name="claude:search" content="A journal and catalogue of Indonesian specialty coffee, starting with roasteries in Bandung and Jakarta. Visitors browse a roastery list and a bean list as picture cards, sort them A–Z or by location, filter by origin region, taste family, city and process, open a bean's cupping review with scores, Agtron roast colour and tasting notes, and read a coffee glossary, and sign in to keep a wishlist of beans. Clean white design with a black top bar, brown logo and a full-width sliding banner of coffee bean pictures, like a coffee logbook or directory.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/styles.css">
@@ -44,15 +44,17 @@
 
 <!-- ================= HOME ================= -->
 <section data-page="home">
-  <div class="wrap">
-    <div class="image-bar">
-      <img src="assets/banner-beans.jpg" alt="Roasted coffee beans">
+  <div class="hero" role="region" aria-roledescription="carousel" aria-label="Coffee bean pictures">
+    <div class="hero-track" id="hero-track" tabindex="0" aria-label="Coffee bean pictures. Swipe or drag for more"></div>
+    <div class="hero-over wrap">
       <div class="banner-text">
         <h1>Every Indonesian coffee, logged and cupped</h1>
         <p>A growing journal of roasteries and the beans they roast, starting with Bandung and Jakarta.</p>
         <a class="btn btn-light" href="#beans">Explore beans</a>
       </div>
     </div>
+  </div>
+  <div class="wrap">
     <div class="stats" id="home-stats"></div>
   </div>
   <div class="wrap band">
@@ -118,6 +120,7 @@
         <label for="l-email">Email<input id="l-email" name="email" type="email" autocomplete="email" required></label>
         <label for="l-pass">Password<input id="l-pass" name="password" type="password" autocomplete="current-password" required></label>
         <button class="btn btn-dark" type="submit">Log in</button>
+        <button class="btn" type="button" id="acct-resend" hidden>Resend confirmation email</button>
         <a href="#account" class="small" id="acct-forgot-link">Forgot password?</a>
       </form>
       <form class="contact acct-form" id="acct-signup" data-acct-view="signup" autocomplete="on" hidden>
@@ -196,6 +199,7 @@
 <script src="js/data/beans.js"></script>
 <script src="js/data/glossary.js"></script>
 <script src="js/data/tastes.js"></script>
+<script src="js/data/hero.js"></script>
 <script src="js/components.js"></script>
 <script src="js/vendor/supabase.js"></script>
 <script src="js/config.js"></script>

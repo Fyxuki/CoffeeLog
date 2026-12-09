@@ -22,7 +22,6 @@
 
   /* Typography: one neo-grotesk family. Hierarchy = size + weight + spacing. */
   --font: "Inter Tight", "Helvetica Now Display", "Neue Haas Grotesk Display", "Helvetica Neue", Helvetica, Arial, sans-serif;
-  --fs-display: clamp(28px, 4vw, 52px);   /* home banner */
   --fs-h1: clamp(28px, 3.6vw, 44px);      /* page titles */
   --fs-h2: clamp(22px, 2.4vw, 30px);      /* section titles */
   --fs-h3: 18px;                          /* card and block titles */
@@ -72,12 +71,21 @@ input[type=search], select, form.contact input, form.contact textarea { font: 40
 .count { background: var(--accent); color: #fff; border-radius: 0; font-size: 12px; font-weight: 600; padding: 1px 7px; }
 
 /* ---------- Home ---------- */
-.image-bar { position: relative; display: grid; min-height: clamp(260px, 30vw, 400px); margin: 24px 0 24px; border-radius: 0; overflow: hidden; }
-.image-bar img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.image-bar::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(20, 10, 5, 0) 25%, rgba(20, 10, 5, .8) 100%); }
-.banner-text { align-self: end; position: relative; z-index: 1; color: #fff; max-width: 720px; padding: clamp(20px, 3.5vw, 40px); }
-.banner-text h1 { font-size: var(--fs-display); line-height: .98; letter-spacing: var(--track-display); font-weight: 600; }
-.banner-text p { margin: 12px 0 18px; color: #f0e6e0; font-size: 16px; line-height: 1.45; max-width: 46ch; }
+/* Hero: full-width sliding pictures; text keeps a fixed size */
+.hero { position: relative; height: clamp(380px, 40vw, 560px); background: #140a05; overflow: hidden; margin-bottom: 28px; }
+.hero-track { display: flex; height: 100%; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
+.hero-track::-webkit-scrollbar { display: none; }
+.hero-track:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
+.hero-slide { flex: 0 0 100%; min-width: 0; margin: 0; scroll-snap-align: start; scroll-snap-stop: always; }
+.hero-track { cursor: grab; touch-action: pan-x pan-y; }
+.hero-track.dragging { cursor: grabbing; scroll-snap-type: none; scroll-behavior: auto; user-select: none; }
+.hero-slide img { display: block; pointer-events: none; width: 100%; height: 100%; object-fit: cover; }
+.hero::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, rgba(20, 10, 5, .62) 0%, rgba(20, 10, 5, .25) 55%, rgba(20, 10, 5, 0) 80%), linear-gradient(180deg, rgba(20, 10, 5, 0) 40%, rgba(20, 10, 5, .55) 100%); }
+.hero-over { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; pointer-events: none; display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; padding-bottom: 40px; }
+.hero-over .btn { pointer-events: auto; }
+.banner-text { color: #fff; max-width: 600px; }
+.banner-text h1 { font-size: 48px; line-height: 1; letter-spacing: var(--track-display); font-weight: 600; text-wrap: balance; }
+.banner-text p { margin: 14px 0 20px; color: #f0e6e0; font-size: 17px; line-height: 1.45; max-width: 46ch; }
 .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 24px; }
 .stat { border-top: 2px solid var(--ink); padding: 14px 0 4px; }
 .stat b { display: block; font-size: clamp(24px, 2.6vw, 32px); line-height: 1; letter-spacing: var(--track-head); font-weight: 600; margin-bottom: 6px; color: var(--brand); }
@@ -297,8 +305,11 @@ dialog::backdrop { background: rgba(0, 0, 0, .6); }
   .menu a { display: flex; align-items: center; font-size: 15px; padding: 0 16px; }
   .menu a:first-child { padding-left: 0; }
   .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-  .banner-text p { font-size: 15px; }
-  .top-nav .top-note:last-child { display: none; }
+  .hero { height: 440px; }
+  .hero-over { flex-direction: column; align-items: stretch; padding-bottom: 20px; gap: 12px; }
+  .banner-text h1 { font-size: 32px; }
+  .banner-text p { font-size: 15px; margin: 10px 0 16px; }
+    .top-nav .top-note:last-child { display: none; }
   .icon-pill .lbl { display: none; }
   .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
   .grid-wide { grid-template-columns: 1fr; }
