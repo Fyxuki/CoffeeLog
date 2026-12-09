@@ -83,7 +83,7 @@ function BeanCard(b, wished = false) {
     <div class="card-body">
       <a class="card-title" href="#bean-${esc(b.id)}">${esc(b.name)}</a>
       <div class="muted small">${esc(r.name)} · ${esc(r.city)}</div>
-      <div class="card-price">${b.size ? `<span>${esc(b.size)}</span> · ` : ""}${PriceTag(b)}</div>
+      <div class="card-price">${b.size ? `<span>${esc(b.size)}</span> · ` : ""}${PriceTag(b)}${b.sizes && b.sizes.length > 1 ? ` <span class="muted n-sizes">· ${b.sizes.length} sizes</span>` : ""}</div>
       <div class="tags"><span class="tag">${esc(b.origin.island)}</span>${b.category ? `<span class="tag tag-p">${esc(b.category)}</span>` : ""}</div>
       ${WishButton(b.id, wished, "btn-sm")}
     </div>
@@ -131,17 +131,23 @@ function SortSelect(id, options, value) {
 }
 
 /* ---------- Bean detail (modal) ---------- */
-function BeanDetail(b, wished = false) {
+function BeanDetail(item, wished = false, sizeIdx = 0) {
+  const sizes = item.sizes || [];
+  const b = sizes[sizeIdx] ? { ...item, ...sizes[sizeIdx] } : item;    // the chosen bag size's price, link and photo
   const r = roasteryOf(b), rv = b.review;
   const [bean, ground] = rv ? rv.agtron.split("/").map(Number) : [0, 0];
   const pos = (v) => Math.max(0, Math.min(100, ((v - 25) / 70) * 100)); // Agtron scale 25 (dark) – 95 (light)
   return `<div class="detail">
     <div class="detail-img">${BeanImage(b)}${ScoreBadge(rv, "lg")}</div>
     <div class="detail-body">
-      <a class="muted small" href="#roastery-${esc(b.roastery)}">${esc(r.name)} · ${place(r)} →</a>
+      <a class="muted small" href="#roastery-${esc(item.roastery)}">${esc(r.name)} · ${place(r)} →</a>
       <h2 id="modal-title">${esc(b.name)}</h2>
       ${rv ? `<p class="verdict">${rv.score} points · ${scoreLabel(rv.score)}</p>` : `<p class="muted">Not cupped yet</p>`}
-      <p class="detail-price">${b.size ? esc(b.size) + " · " : ""}${PriceTag(b)}</p>
+      ${sizes.length > 1
+        ? `<div class="detail-price size-row"><label class="size-pick"><span class="chip-label">Size</span>
+            <select data-size-select aria-label="Bag size">${sizes.map((s, i) => `<option value="${i}" ${i === sizeIdx ? "selected" : ""}>${esc(s.size || "Size " + (i + 1))}</option>`).join("")}</select></label>
+            <span>${PriceTag(b)}</span></div>`
+        : `<p class="detail-price">${b.size ? esc(b.size) + " · " : ""}${PriceTag(b)}</p>`}
       ${b.priceNote ? `<p class="muted small">Price note: ${esc(b.priceNote)}</p>` : ""}
       <div class="facts">
         <div><span>Type</span>${orNA(b.category)}</div>
@@ -161,7 +167,7 @@ function BeanDetail(b, wished = false) {
         <div class="agtron-scale"><span>Darker</span><span>Lighter</span></div></div>
       <div><h3>Blind assessment</h3><p>${esc(rv.blind)}</p></div>
       <div><h3>Bottom line</h3><p>${esc(rv.bottomLine)}</p></div>` : ""}
-      <div class="actions">${WishButton(b.id, wished)}</div>
+      <div class="actions">${WishButton(item.id, wished)}</div>
     </div>
   </div>`;
 }

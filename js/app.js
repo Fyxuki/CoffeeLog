@@ -227,8 +227,12 @@
   function route() {
     const h = location.hash.slice(1) || "home";
     if (h.startsWith("bean-")) {
-      const b = BEANS.find((x) => x.id === h.slice(5));
-      if (b) { if (!["beans", "home", "roastery"].includes(basePage)) showPage("beans"); openBeanId = b.id; return openModal(beanDetailHtml(b)); }
+      const id = h.slice(5), b = BEANS.find((x) => x.id === (BEAN_ALIAS[id] || id));
+      if (b) {
+        if (!["beans", "home", "roastery"].includes(basePage)) showPage("beans");
+        openBeanId = b.id; openSize = Math.max(0, (b.sizes || []).findIndex((s) => s.id === id));
+        return openModal(beanDetailHtml(b));
+      }
     }
     if (h.startsWith("roastery-")) {
       const r = ROASTERIES.find((x) => x.id === h.slice(9));
@@ -239,7 +243,11 @@
     showPage(PAGES.includes(h) ? h : "home");
     scrollTo({ top: 0 });
   }
-  const beanDetailHtml = (b) => BeanDetail(b, Account.has(b.id));
+  let openSize = 0;                                     // which bag size the open bean shows
+  const beanDetailHtml = (b) => BeanDetail(b, Account.has(b.id), openSize);
+  document.addEventListener("change", (e) => {
+    if (e.target.matches("[data-size-select]")) { openSize = Number(e.target.value) || 0; refreshBeanModal(); const sel = $("[data-size-select]"); if (sel) sel.focus(); }
+  });
   window.addEventListener("account:changed", () => { renderHome(); renderBeans(); if (openBeanId) refreshBeanModal(); });
   function refreshBeanModal() { const b = BEANS.find((x) => x.id === openBeanId); if (b) $("#modal-content").innerHTML = beanDetailHtml(b); }
   function openModal(html) {

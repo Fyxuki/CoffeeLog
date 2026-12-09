@@ -20,7 +20,7 @@ const Account = (() => {
     if (user) {
       const { data, error } = await sb.from("wishlist").select("bean_id");
       if (error) say("Couldn't load your wishlist: " + error.message, true);
-      else wish = new Set(data.map((r) => r.bean_id));
+      else wish = new Set(data.map((r) => BEAN_ALIAS[r.bean_id] || r.bean_id));   // old per-size ids → merged bean
     }
     renderWishlist(); changed();
   }
@@ -35,7 +35,7 @@ const Account = (() => {
     renderWishlist(); changed();
     const { error } = on
       ? await sb.from("wishlist").insert({ user_id: user.id, bean_id: beanId })
-      : await sb.from("wishlist").delete().eq("user_id", user.id).eq("bean_id", beanId);
+      : await sb.from("wishlist").delete().eq("user_id", user.id).in("bean_id", Object.keys(BEAN_ALIAS).filter((k) => BEAN_ALIAS[k] === beanId).concat(beanId));
     if (error && !(on && error.code === "23505")) {       // 23505 = already saved
       on ? wish.delete(beanId) : wish.add(beanId);
       renderWishlist(); changed();

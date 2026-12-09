@@ -334,3 +334,10 @@ dialog::backdrop { background: rgba(0, 0, 0, .6); }
   .card { transition: none; }
   .card:hover { transform: none; }
 }
+
+/* Bag size picker in the bean pop-up */
+.size-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; }
+.size-pick { display: inline-flex; align-items: center; gap: 0.5rem; }
+.size-pick select { font: inherit; font-size: 1rem; font-weight: 600; padding: 0.5rem 2rem 0.5rem 0.75rem; border: 1px solid #111; border-radius: 0; background: #fff; color: #111; }
+.size-pick .chip-label { min-width: 0; }
+.card-price .n-sizes { white-space: nowrap; }
