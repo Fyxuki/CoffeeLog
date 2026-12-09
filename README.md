@@ -55,4 +55,4 @@ Note: free Supabase projects pause after about a week without visits; wake it fr
 
 ## Data source
 
-Roasteries and coffees come from the catalogue spreadsheet (official Tokopedia stores of Herd Coffee Roaster and The Espresso Embassy, checked 9 Dec 2026). Each bag size is its own entry. Fields a listing doesn't state are `null` and show as "Not stated". No coffee has been cupped yet, so there are no scores (`review: null`). Products have no photos yet, so the site draws a placeholder bag.
+Roasteries and coffees come from the catalogue spreadsheet (official Tokopedia stores of Herd Coffee Roaster and The Espresso Embassy, checked 9 Dec 2026). Each bag size is its own entry. Fields a listing doesn't state are `null` and show as "Not stated". No coffee has been cupped yet, so there are no scores (`review: null`). Bean photos are in `assets/beans/`; if one is missing the site draws a placeholder bag.
