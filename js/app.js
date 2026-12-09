@@ -31,7 +31,7 @@
   const beanSorters = {
     az: byName,
     za: (a, b) => b.name.localeCompare(a.name),
-    location: (a, b) => (roasteryOf(a).city + roasteryOf(a).area).localeCompare(roasteryOf(b).city + roasteryOf(b).area) || byName(a, b),
+    location: (a, b) => (roasteryOf(a).city + (roasteryOf(a).area || "")).localeCompare(roasteryOf(b).city + (roasteryOf(b).area || "")) || byName(a, b),
     origin: (a, b) => a.origin.island.localeCompare(b.origin.island) || byName(a, b),
     price: (a, b) => (a.price ?? Infinity) - (b.price ?? Infinity) || byName(a, b),
     "price-desc": (a, b) => (b.price ?? -1) - (a.price ?? -1) || byName(a, b)
@@ -39,7 +39,7 @@
   const roasterySorters = {
     az: byName,
     za: (a, b) => b.name.localeCompare(a.name),
-    location: (a, b) => (a.city + a.area).localeCompare(b.city + b.area) || byName(a, b),
+    location: (a, b) => (a.city + (a.area || "")).localeCompare(b.city + (b.area || "")) || byName(a, b),
     beans: (a, b) => beansOf(b).length - beansOf(a).length || byName(a, b)
   };
 

@@ -14,6 +14,7 @@ const beansOf = (roastery) => BEANS.filter((b) => b.roastery === roastery.id);
 const scoreLabel = (s) => (s >= 94 ? "Exceptional" : s >= 90 ? "Outstanding" : s >= 87 ? "Very good" : "Good");
 const orNA = (v) => (v == null || v === "" ? `<span class="muted">Not stated</span>` : esc(v));
 /* Price as listed, with the crossed-out normal price when there is one */
+const place = (r) => esc([r.area, r.city].filter(Boolean).join(", "));
 const PriceTag = (b) => b.price == null ? "Price not listed"
   : `${rupiah(b.price)}${b.normalPrice && b.normalPrice !== b.price ? ` <s class="muted">${rupiah(b.normalPrice)}</s>` : ""}`;
 const sinceText = (r) => (r.since ? ` · since ${r.since}` : "");
@@ -96,7 +97,7 @@ function RoasteryCard(r) {
     <div class="card-img card-img-wide">${RoasteryImage(r)}</div>
     <div class="card-body">
       <span class="card-title">${esc(r.name)}</span>
-      <div class="muted small">${esc(r.area)}, ${esc(r.city)}${sinceText(r)}</div>
+      <div class="muted small">${place(r)}${sinceText(r)}</div>
       <div class="small">${n} coffee${n === 1 ? "" : "s"} listed</div>
     </div>
   </a>`;
@@ -137,10 +138,11 @@ function BeanDetail(b, wished = false) {
   return `<div class="detail">
     <div class="detail-img">${BeanImage(b)}${ScoreBadge(rv, "lg")}</div>
     <div class="detail-body">
-      <a class="muted small" href="#roastery-${esc(b.roastery)}">${esc(r.name)} · ${esc(r.area)}, ${esc(r.city)} →</a>
+      <a class="muted small" href="#roastery-${esc(b.roastery)}">${esc(r.name)} · ${place(r)} →</a>
       <h2 id="modal-title">${esc(b.name)}</h2>
       ${rv ? `<p class="verdict">${rv.score} points · ${scoreLabel(rv.score)}</p>` : `<p class="muted">Not cupped yet</p>`}
       <p class="detail-price">${b.size ? esc(b.size) + " · " : ""}${PriceTag(b)}</p>
+      ${b.priceNote ? `<p class="muted small">Price note: ${esc(b.priceNote)}</p>` : ""}
       <div class="facts">
         <div><span>Type</span>${orNA(b.category)}</div>
         <div><span>Origin</span>${orNA(b.origin.text)}</div>
@@ -148,6 +150,7 @@ function BeanDetail(b, wished = false) {
         <div><span>Variety</span>${orNA(b.variety)}</div>
         <div><span>Roast</span>${orNA(b.roast)}</div>
         <div><span>Altitude</span>${orNA(b.altitude)}</div>
+        ${b.producer ? `<div><span>Producer</span>${esc(b.producer)}</div>` : ""}
       </div>
       <div><h3>Roaster's notes</h3><p>${orNA(b.notes)}</p></div>
       ${b.link ? `<p class="small muted">Price checked ${b.checked ? formatDate(b.checked) : ""} on ${esc(b.source || "the shop")}. <a href="${esc(b.link)}" target="_blank" rel="noopener">View listing →</a></p>` : ""}
@@ -169,10 +172,10 @@ function RoasteryDetail(r) {
   return `<div class="detail detail-roastery">
     <div class="detail-img">${RoasteryImage(r)}</div>
     <div class="detail-body">
-      <span class="muted small">${esc(r.area)}, ${esc(r.city)}${sinceText(r)}</span>
+      <span class="muted small">${place(r)}${sinceText(r)}</span>
       <h2 id="modal-title">${esc(r.name)}</h2>
       <p>${esc(r.about)}</p>
-      <p class="small">${r.shop ? `<a href="${esc(r.shop)}" target="_blank" rel="noopener">Official shop →</a>` : ""}${r.website ? ` &nbsp; <a href="${esc(r.website)}" target="_blank" rel="noopener">Website →</a>` : ""}</p>
+      <p class="small">${r.shop ? `<a href="${esc(r.shop)}" target="_blank" rel="noopener">Official shop →</a>` : ""}${r.website ? ` &nbsp; <a href="${esc(r.website)}" target="_blank" rel="noopener">Website →</a>` : ""}${r.instagram ? ` &nbsp; <a href="${esc(r.instagram)}" target="_blank" rel="noopener">Instagram →</a>` : ""}</p>
       <h3>Coffees listed (${list.length})</h3>
       ${list.length ? `<div class="mini-list">${list.map((b) => `
         <a href="#bean-${esc(b.id)}" class="mini">
