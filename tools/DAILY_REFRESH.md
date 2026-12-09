@@ -1,0 +1,21 @@
+# Daily catalogue refresh
+
+Runs every day at 02:40 Asia/Jakarta. Source of truth: each roastery's official
+Tokopedia store (the `shop` field in `js/data/roasteries.js`).
+
+1. For each roastery, open `<shop>/product?perpage=80` in a real browser, scroll to the
+   end, and collect every product card: `{roastery, id, href, name, price, normal}`
+   (`id` = the long number in the product URL; `price` = first Rp price, `normal` =
+   the crossed-out one). Skip merch, water, tools, drip bags, cold brew, samples,
+   tasting kits and wholesale (5 kg / 10 kg).
+2. `python3 tools/catalog_sync.py diff scrape.json` lists price changes, new listings
+   and listings no longer shown (often sold out: report them, don't delete them).
+3. For each new listing, open the product page and read origin, process, variety,
+   roast, bag sizes and prices, roaster's notes, altitude, producer. Write one bean
+   object per bag size with the same fields as `js/data/beans.js` (missing = `null`).
+   Pick `category`, `origin.island` and `processGroups` from values already used.
+4. Image: on the product page take the main 1600px `img`, draw it on a 1000x1000
+   canvas, export `toDataURL('image/jpeg', 0.82)`, save the string to a file and run
+   `python3 tools/catalog_sync.py image FILE "<Bean Name> - <Size>"`.
+5. `python3 tools/catalog_sync.py apply patch.json`, check the beans count, commit to
+   `main` and push (GitHub Pages deploys on push).
