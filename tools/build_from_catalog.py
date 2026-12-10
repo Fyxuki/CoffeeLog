@@ -15,6 +15,7 @@ import openpyxl
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 from catalog_sync import load, save, bump, pid  # noqa: E402
+from single_origin import keep_single_origin  # noqa: E402
 
 ROASTERY_IDS = {
     "Herd Coffee Roaster": "herd", "The Espresso Embassy": "espresso-embassy",
@@ -147,6 +148,8 @@ def main(xlsx):
     head = re.sub(r"Source: .*?\n   (each|from).*?\n", "Source: the catalogue spreadsheet (Roastery_Bean_Catalog.xlsx), from\n   each roastery's official Tokopedia store.\n", head, flags=re.S)
     if "group  " not in head:
         head = head.replace("   id, name,", "   group      rows with the same group are one coffee in several bag sizes\n   id, name,")
+    beans, dropped = keep_single_origin(beans)          # single-origin coffee only (tools/single_origin.py)
+    print(f"left out {len(dropped)} non-single-origin listing(s)")
     save(head, beans)
 
     # roasteries: keep existing entries, add new ones from the Roasteries sheet

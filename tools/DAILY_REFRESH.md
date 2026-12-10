@@ -21,6 +21,9 @@ Tokopedia store (the `shop` field in `js/data/roasteries.js`).
    js/data/group.js merges them into one card showing the smallest size, with a
    size dropdown in the pop-up that switches price, link and photo.
    Pick `category`, `origin.island` and `processGroups` from values already used.
+   SINGLE ORIGIN ONLY (person, 10 Dec 2026): don't add blends, house blends,
+   arabica/robusta mixes, capsules, box sets, kits, or coffees with no stated
+   origin. `apply` drops them anyway (tools/single_origin.py) and lists what it left out.
 4. Image: on the product page take the main 1600px `img`, draw it on a 1000x1000
    canvas, export `toDataURL('image/jpeg', 0.82)`, save the string to a file and run
    `python3 tools/catalog_sync.py image FILE "<Roastery short name> - <Bean Name>"`

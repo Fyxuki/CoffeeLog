@@ -14,6 +14,8 @@ PATCH.json:  {"update": [{"id": "<bean id>", "price": 1, "normalPrice": 2, ...}]
 """
 import base64, datetime, json, pathlib, re, subprocess, sys
 from zoneinfo import ZoneInfo
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from single_origin import keep_single_origin  # noqa: E402
 
 
 def jakarta_today():
@@ -101,6 +103,9 @@ def apply(path):
         idx[nb["id"]] = nb
     for k in patch.get("checked", []):
         idx[k]["checked"] = today
+    beans, dropped = keep_single_origin(beans)          # the site lists single-origin coffee only
+    if dropped:
+        print(f"left out {len(dropped)} non-single-origin listing(s): " + ", ".join(sorted({b['name'] for b in dropped})))
     save(head, beans)
     # sanity: the site must still parse
     subprocess.run(["node", "-e", f'eval(require("fs").readFileSync({json.dumps(str(BEANS))},"utf8").replace("const BEANS","globalThis.BEANS"));console.log(BEANS.length+" beans")'], check=True)
