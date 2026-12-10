@@ -21,7 +21,7 @@ ROASTERY_IDS = {
     "Herd Coffee Roaster": "herd", "The Espresso Embassy": "espresso-embassy",
     "Fugol Coffee Roasters": "fugol", "Morning Person Coffee Roaster": "morning-person",
     "TTKR Coffee": "ttkr", "Hana Roastery": "hana", "Ultra Coffee": "ultra",
-    "Jack Runners Roastery (JR)": "jr",
+    "Jack Runners Roastery (JR)": "jr", "Two Hands Full Coffee Roasters (THF)": "thf",
 }
 ISLANDS = [
     ("Outside Indonesia", r"ethiopia|colombia|kenya|brazil|panama|costa rica|ecuador|rwanda|burundi|guatemala|honduras|nicaragua|el salvador|peru|bolivia|mexico|yemen|tanzania|uganda|china|yunnan|thailand|vietnam|india|myanmar|laos|papua new guinea|png|jamaica|hawaii|burundi|congo|malawi|zambia|timor|sidama|yirgacheffe|guji|huila|nari[nñ]o|cauca|tolima|antioquia|boquete|tarraz[uú]|minas gerais|cerrado"),
