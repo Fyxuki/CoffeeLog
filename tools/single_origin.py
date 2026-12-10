@@ -6,13 +6,17 @@ smallest bag size. It is left out when it is
     (e.g. "50% Arabica / 50% Robusta", "50r/50a"), or origin.island is
     "Multi-origin blend";
   - OTHER: capsules, box sets, bundles, gift sets, samplers, kits;
-  - UNCLEAR: no stated origin (origin.island "Not stated" or no origin text),
-    unless the name says "single origin".
+  - UNCLEAR: no stated origin (origin.island "Not stated" or "Indonesia (mixed)",
+    or no origin text), unless the name says "single origin" and an origin is known.
+  - Two origins in the origin text ("Guatemala / Peru", "Indonesian Washed /
+    Indonesian Wet Hulled") count as a BLEND.
 js/data/group.js applies the same rule when the page loads.
 """
 import re
 
 BLEND = re.compile(r"blend|arabusta|house|\d+\s*%?\s*arabica\s*/?\s*\d+\s*%?\s*robusta|robusta\s*/?\s*-?\s*\d+\s*%?\s*arabica|\d+\s*r\s*/\s*\d+\s*a\b", re.I)
+TWO_ORIGINS = re.compile(r"\w\s/\s\w")
+UNCLEAR = ("Not stated", "Indonesia (mixed)")
 OTHER = re.compile(r"capsule|box set|bundle|gift|sampler|kit", re.I)
 
 
@@ -26,15 +30,32 @@ def grams(s):
 def kind(b):
     t = " ".join([b.get("name") or "", b.get("category") or ""])
     o = b.get("origin") or {}
-    if BLEND.search(t) or o.get("island") == "Multi-origin blend":
+    if BLEND.search(t) or o.get("island") == "Multi-origin blend" or TWO_ORIGINS.search(o.get("text") or ""):
         return "blend"
     if OTHER.search(t):
         return "other"
-    if re.search(r"single origin", t, re.I):
-        return "single"
-    if o.get("island") == "Not stated" or not o.get("text"):
+    if o.get("island") in UNCLEAR or not o.get("text"):
         return "unclear"
     return "single"
+
+
+# Origins the catalogue leaves blank or vague but the coffee's name makes clear
+ORIGIN_FIX = {
+    "Bajawa CM Natural": ("Flores", "Bajawa, Flores"),
+    "Mountwa Rancabali - Anaerobic Natural": ("Java", "Rancabali, West Java"),
+    "Wanoja Extended Natural": ("Java", "Kamojang, West Java"),
+    "Metaverse Wind, Peanut Butter, Espresso Based": ("Outside Indonesia", None),
+    "Brazil Single Origin Espresso": ("Outside Indonesia", "Brazil"),
+    "Bromo Natural Vacum": ("Java", "Bromo, East Java"),
+}
+
+
+def fix_origins(beans):
+    for b in beans:
+        if b.get("name") in ORIGIN_FIX:
+            isl, txt = ORIGIN_FIX[b["name"]]
+            b["origin"]["island"] = isl
+            b["origin"]["text"] = b["origin"].get("text") or txt
 
 
 def key(b):
@@ -43,6 +64,7 @@ def key(b):
 
 def keep_single_origin(beans):
     """Return (kept listings, removed listings), judging each coffee by its smallest size."""
+    fix_origins(beans)
     groups = {}
     for b in beans:
         groups.setdefault(key(b), []).append(b)

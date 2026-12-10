@@ -35,14 +35,13 @@ const sizeGrams = (s) => {
   }
   /* Single-origin coffee only (person's decision, 10 Dec 2026; same rule as
      tools/single_origin.py). Leaves out blends, capsules/box sets/kits, and
-     coffees with no stated origin, judged by the smallest bag size. */
+     coffees with no clear origin (Not stated / Indonesia (mixed)) or two origins, judged by the smallest bag size. */
   const BLEND = /blend|arabusta|house|\d+\s*%?\s*arabica\s*\/?\s*\d+\s*%?\s*robusta|robusta\s*\/?\s*-?\s*\d+\s*%?\s*arabica|\d+\s*r\s*\/\s*\d+\s*a\b/i;
   const OTHER = /capsule|box set|bundle|gift|sampler|kit/i;
   const singleOrigin = (b) => {
     const t = (b.name || "") + " " + (b.category || ""), o = b.origin || {};
-    if (BLEND.test(t) || o.island === "Multi-origin blend" || OTHER.test(t)) return false;
-    if (/single origin/i.test(t)) return true;
-    return !(o.island === "Not stated" || !o.text);
+    if (BLEND.test(t) || o.island === "Multi-origin blend" || OTHER.test(t) || /\w\s\/\s\w/.test(o.text || "")) return false;
+    return !(o.island === "Not stated" || o.island === "Indonesia (mixed)" || !o.text);
   };
   BEANS.length = 0;
   BEANS.push(...merged.filter(singleOrigin));
