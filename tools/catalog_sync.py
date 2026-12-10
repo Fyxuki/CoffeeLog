@@ -9,9 +9,15 @@
 SCRAPE.json: [{"roastery": "ttkr", "id": "1734...", "href": "...", "name": "...",
                "price": 71000, "normal": 96000}, ...]
 PATCH.json:  {"update": [{"id": "<bean id>", "price": 1, "normalPrice": 2, ...}],
+              "checked": ["<bean id whose price was confirmed today>", ...],
               "add":    [<full bean object, same fields as beans.js>]}
 """
 import base64, datetime, json, pathlib, re, subprocess, sys
+from zoneinfo import ZoneInfo
+
+
+def jakarta_today():
+    return datetime.datetime.now(ZoneInfo("Asia/Jakarta")).date()
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 BEANS = ROOT / "js/data/beans.js"
@@ -64,9 +70,14 @@ def diff(path):
     print(json.dumps(out, ensure_ascii=False, indent=1))
 
 
-def bump():
+def bump(checked=None):
+    """Bump the ?v= cache tags; with `checked` (a date) also update the "Prices checked" labels."""
     html = INDEX.read_text(encoding="utf-8")
-    today = datetime.date.today().strftime("%Y%m%d")
+    if checked:
+        label = f"{checked.day} {checked.strftime('%b %Y')}"
+        html = re.sub(r"Prices checked [^<]*<", f"Prices checked {label}<", html)
+        html = re.sub(r"checked \d{1,2} \w{3} \d{4}", f"checked {label}", html)
+    today = jakarta_today().strftime("%Y%m%d")
     cur = re.search(r"\?v=(\d{8})-(\d+)", html)
     n = int(cur.group(2)) + 1 if cur and cur.group(1) == today else 1
     INDEX.write_text(re.sub(r"\?v=[\w-]+", f"?v={today}-{n}", html), encoding="utf-8")
@@ -76,7 +87,7 @@ def apply(path):
     patch = json.loads(pathlib.Path(path).read_text())
     head, beans = load()
     idx = {b["id"]: b for b in beans}
-    today = datetime.date.today().isoformat()
+    today = jakarta_today().isoformat()
     for u in patch.get("update", []):
         b = idx[u["id"]]
         b.update({k: v for k, v in u.items() if k != "id"})
@@ -88,10 +99,12 @@ def apply(path):
         nb.setdefault("review", None)
         beans.append(nb)
         idx[nb["id"]] = nb
+    for k in patch.get("checked", []):
+        idx[k]["checked"] = today
     save(head, beans)
     # sanity: the site must still parse
     subprocess.run(["node", "-e", f'eval(require("fs").readFileSync({json.dumps(str(BEANS))},"utf8").replace("const BEANS","globalThis.BEANS"));console.log(BEANS.length+" beans")'], check=True)
-    bump()
+    bump(jakarta_today() if patch.get("checked") or patch.get("update") else None)
 
 
 def image(b64file, name):
