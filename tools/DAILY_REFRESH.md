@@ -35,8 +35,16 @@ Tokopedia store (the `shop` field in `js/data/roasteries.js`).
   `window.__cache=`, and read every key ending `.data.N` (name, product_url) with its
   `.data.N.price.text_idr` and `.data.N.campaign` (original price). Page 2 is
   `/<shop>/product/page/2?perpage=80` while `.links.next` is set.
-- Fugol and Morning Person serve a client-rendered page with an empty cache, so
-  their list could not be read this way. Retry later or read product pages.
+- Fugol and Morning Person serve a client-rendered page with an empty cache. Read
+  them in the live tab instead: collect the 10 cards, click
+  `a[data-testid="btnShopProductPageNext"]`, repeat. Fugol's "Semua Produk" stops
+  after 4 pages, so also click through each `/fugolcoffee/etalase/...` section.
+  Keep each browser call under ~40 s (start long loops in the background and save
+  progress to localStorage).
+- Only update `price`. Leave `normalPrice` as the catalogue has it: most stores show
+  a crossed-out price exactly Rp25.000 higher, which is a voucher, not a real price.
+- Mark every listing whose price was confirmed with `"checked": [ids]` in the patch;
+  `apply` then also moves the "Prices checked" date in index.html (Jakarta date).
 - The list price is the listing's default variant, not always the smallest size.
   Only update a price directly when the listing has one size on the site; for
   multi-size listings a list price that equals one of the sizes is not a change.
