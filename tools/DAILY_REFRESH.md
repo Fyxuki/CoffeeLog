@@ -54,3 +54,8 @@ Tokopedia store (the `shop` field in `js/data/roasteries.js`).
 - Many store cards are not roasted coffee (green beans, merch, grinders, bundles,
   samples, packaging) or duplicate listings of a coffee already on the site.
   Only add a listing when it is a roasted coffee the site does not have yet.
+
+## Non-espresso roasteries
+For hayati, arutala, kurokoffee, tatido and navva, add only filter (non-espresso)
+coffees: skip espresso roasts, Navva's "Premium 100% ..." lines and its flavour-infused
+coffees. Navva's Tokopedia store is navva-roastery ("Navva Roastery").
