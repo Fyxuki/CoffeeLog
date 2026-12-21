@@ -24,10 +24,14 @@ Tokopedia store (the `shop` field in `js/data/roasteries.js`).
    SINGLE ORIGIN ONLY (person, 10 Dec 2026): don't add blends, house blends,
    arabica/robusta mixes, capsules, box sets, kits, or coffees with no stated
    origin. `apply` drops them anyway (tools/single_origin.py) and lists what it left out.
-4. Image: on the product page take the main 1600px `img`, draw it on a 1000x1000
-   canvas, export `toDataURL('image/jpeg', 0.82)`, save the string to a file and run
-   `python3 tools/catalog_sync.py image FILE "<Roastery short name> - <Bean Name>"`
-   (one photo per coffee; every size of it uses the same file).
+4. Image (since 21 Dec 2026; no zip, no download by the person): on the product page,
+   in the browser, take the first `white-pad-v1:1600:1600` URL from
+   `document.documentElement.outerHTML` (unescape `&amp;`). It is a signed URL on
+   p16/p19-images-sign-sg.tokopedia-static.net, and the environment now allows those hosts. So `curl` it
+   straight from the container to `assets/beans/<Roastery short name> - <Bean Name>.jpg`,
+   set `image` on every size of that coffee, and append the file to
+   /mnt/project-files/bean-catalog/Roastery_Bean_Images_HD_All.zip (`zip -q -j`).
+   The URLs expire, so download them in the same run.
 5. `python3 tools/catalog_sync.py apply patch.json`, check the beans count, commit to
    `main` and push (GitHub Pages deploys on push).
 
