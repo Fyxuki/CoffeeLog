@@ -17,3 +17,7 @@
 
 const SUPABASE_URL = "https://loejlgmqdqwdlthmbjrs.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_kThw1qDkgAjBs-6BTV6EHA_UO1jzTdm";
+
+/* Contact form: paste the access key from https://web3forms.com here.
+   The key is public by design; the inbox address stays with Web3Forms, not in this site. */
+const CONTACT_FORM_KEY = "";
