@@ -142,6 +142,8 @@ input[type=search], select, form.contact input, form.contact textarea { font: 40
 .card-price s, .detail-price s { font-weight: 400; margin-left: 0.25rem; }
 .detail-price { font-size: 1.125rem; font-weight: 600; margin: 0.25rem 0 0.75rem; }
 .card-body .btn-sm { margin-top: auto; }
+.more-row { display: grid; justify-items: center; gap: 0.625rem; margin-top: 2rem; }
+.more-row .btn { min-width: 12rem; }
 .empty { grid-column: 1 / -1; padding: 3rem; text-align: center; border: 1px dashed var(--line-strong); border-radius: 0; color: var(--muted); }
 
 /* Placeholders */
@@ -272,7 +274,7 @@ dialog::backdrop { background: rgba(0, 0, 0, .6); }
 .acct-info dd { margin: 0; overflow-wrap: anywhere; }
 #acct-msg:empty { display: none; }
 #acct-msg { margin-top: 0.875rem; }
-#acct-msg.err { color: var(--accent); }
+#acct-msg.err, #contact-note.err { color: var(--accent); }
 .acct-wish h2 { font-size: var(--fs-h3); border-top: 2px solid var(--ink); padding-top: 0.875rem; margin-bottom: 0.875rem; }
 .warn { border: 1px solid var(--accent); color: var(--accent); padding: 0.625rem 0.875rem; }
 
@@ -341,3 +343,5 @@ dialog::backdrop { background: rgba(0, 0, 0, .6); }
 .size-pick select { font: inherit; font-size: 1rem; font-weight: 600; padding: 0.5rem 2rem 0.5rem 0.75rem; border: 1px solid #111; border-radius: 0; background: #fff; color: #111; }
 .size-pick .chip-label { min-width: 0; }
 .card-price .n-sizes { white-space: nowrap; }
+#contact-note { margin: 0; }
+#contact-note:empty { display: none; }

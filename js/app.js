@@ -107,14 +107,34 @@
     const q = state.beans.q.trim().toLowerCase();
     return BEANS.filter((b) => beanMatches(b, state.beans.filters, q)).sort(beanSorters[state.beans.sort] || byName);
   }
-  function renderBeans() {
+  const BEAN_BATCH = 40;                                // how many beans each "Show more" adds
+  let beansShown = BEAN_BATCH;
+  const beanCards = (list) => list.map((b) => BeanCard(b, Account.has(b.id))).join("");
+  function renderMoreButton(total) {
+    const left = total - beansShown;
+    $("#bean-more").hidden = left <= 0;
+    $("#bean-more-count").textContent = `Showing ${Math.min(beansShown, total)} of ${total}`;
+    $("#bean-more-btn").textContent = `Show ${Math.min(left, BEAN_BATCH)} more`;
+  }
+  function showMoreBeans() {
+    const list = filteredBeans(), from = beansShown, grid = $("#bean-grid");
+    beansShown += BEAN_BATCH;
+    grid.insertAdjacentHTML("beforeend", beanCards(list.slice(from, beansShown)));
+    renderMoreButton(list.length);
+    const first = grid.children[from];                  // keyboard users carry on from the first new bean
+    if (first) first.querySelector("a").focus({ preventScroll: true });
+  }
+  /* keepShown: redraw without going back to the first batch (used when the wishlist changes) */
+  function renderBeans(keepShown = false) {
     const list = filteredBeans();
+    if (!keepShown) beansShown = BEAN_BATCH;
     $("#bean-count").textContent = `${list.length} of ${BEANS.length} beans`;
     $("#filter-apply").textContent = `Show ${list.length} bean${list.length === 1 ? "" : "s"}`;
     $("#filter-total").textContent = `${list.length} of ${BEANS.length} beans`;
     $("#bean-grid").innerHTML = list.length
-      ? list.map((b) => BeanCard(b, Account.has(b.id))).join("")
+      ? beanCards(list.slice(0, beansShown))
       : `<div class="empty">No beans match these filters. <button class="link" data-reset="beans">Clear filters</button></div>`;
+    renderMoreButton(list.length);
   }
   function openFilter(open) {
     panelOpen = !!open;
@@ -216,7 +236,13 @@
   /* ---------- Router ---------- */
   const modal = $("#modal");
   let basePage = null, openBeanId = null;
+  /* Back and Forward return to where the visitor was on each page; links start at the top.
+     A history entry is marked the first time it is visited, so a marked one means Back or Forward. */
+  const place = {};
+  const MARK = { visited: true };
+  history.scrollRestoration = "manual";
   function showPage(name) {
+    if (basePage) place[basePage] = scrollY;
     basePage = name;
     document.querySelectorAll("[data-page]").forEach((p) => (p.hidden = p.dataset.page !== name));
     document.querySelectorAll("[data-nav]").forEach((a) => a.classList.toggle("active", a.dataset.nav === name));
@@ -226,6 +252,8 @@
   }
   function route() {
     const h = location.hash.slice(1) || "home";
+    const returning = !!(history.state && history.state.visited);
+    if (!returning) history.replaceState(MARK, "");
     if (h.startsWith("bean-")) {
       const id = h.slice(5), b = BEANS.find((x) => x.id === (BEAN_ALIAS[id] || id));
       if (b) {
@@ -240,22 +268,24 @@
     }
     if (modal.open) modal.close();
     if (h === "wishlist") { showPage("account"); return setTimeout(() => { const w = $("#wishlist"); if (!w.hidden) w.scrollIntoView(); }, 30); }
-    showPage(PAGES.includes(h) ? h : "home");
-    scrollTo({ top: 0 });
+    const page = PAGES.includes(h) ? h : "home";
+    const top = !returning ? 0 : page === basePage ? scrollY : place[page] || 0;
+    showPage(page);
+    scrollTo({ top });
   }
   let openSize = 0;                                     // which bag size the open bean shows
   const beanDetailHtml = (b) => BeanDetail(b, Account.has(b.id), openSize);
   document.addEventListener("change", (e) => {
     if (e.target.matches("[data-size-select]")) { openSize = Number(e.target.value) || 0; refreshBeanModal(); const sel = $("[data-size-select]"); if (sel) sel.focus(); }
   });
-  window.addEventListener("account:changed", () => { renderHome(); renderBeans(); if (openBeanId) refreshBeanModal(); });
+  window.addEventListener("account:changed", () => { renderHome(); renderBeans(true); if (openBeanId) refreshBeanModal(); });
   function refreshBeanModal() { const b = BEANS.find((x) => x.id === openBeanId); if (b) $("#modal-content").innerHTML = beanDetailHtml(b); }
   function openModal(html) {
     $("#modal-content").innerHTML = html;
     if (!modal.open) modal.showModal();
     modal.scrollTop = 0;
   }
-  modal.addEventListener("close", () => { openBeanId = null; if (location.hash.slice(1) !== basePage) history.replaceState(null, "", "#" + basePage); });
+  modal.addEventListener("close", () => { openBeanId = null; if (location.hash.slice(1) !== basePage) history.replaceState(MARK, "", "#" + basePage); });
   modal.addEventListener("click", (e) => { if (e.target === modal) modal.close(); });
   addEventListener("hashchange", route);
 
@@ -268,6 +298,7 @@
     const t = e.target.closest("button");
     if (!t) return;
     if (t.id === "close-modal") return modal.close();
+    if (t.id === "bean-more-btn") return showMoreBeans();
     if (t.id === "filter-toggle") return openFilter(!panelOpen);
     if (t.id === "filter-apply" || t.id === "filter-close") return openFilter(false);
     if (t.dataset.reset === "beans" || t.id === "filter-clear") {
@@ -294,7 +325,28 @@
   $("#bean-q").addEventListener("input", (e) => { state.beans.q = e.target.value; renderBeans(); });
   $("#roastery-q").addEventListener("input", (e) => { state.roastery.q = e.target.value; renderRoasteries(); });
   $("#glossary-q").addEventListener("input", renderGlossary);
-  $("#contact-form").addEventListener("submit", (e) => { e.preventDefault(); $("#contact-note").hidden = false; e.target.reset(); });
+
+  /* ---------- Contact form: delivered to the owner's inbox by Web3Forms (key in js/config.js) ---------- */
+  $("#contact-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const form = e.target, btn = $("#contact-send"), note = $("#contact-note");
+    const say = (text, bad) => { note.textContent = text; note.classList.toggle("err", !!bad); };
+    if (!CONTACT_FORM_KEY) return say("This form can't send messages yet. Your text is still here, so you can copy it.", true);
+    const data = Object.fromEntries(new FormData(form));
+    btn.disabled = true; say("Sending…");
+    try {
+      const res = await fetch("https://api.web3forms.com/submit", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({ ...data, access_key: CONTACT_FORM_KEY, subject: "CoffeeLog: " + data.topic, from_name: "CoffeeLog" })
+      });
+      if (!res.ok) throw new Error(res.status);
+      form.reset(); say("Thanks. Your message has been sent.");
+    } catch (err) {                          // keep the text so nothing is lost
+      say("Your message wasn't sent. Please try again in a moment.", true);
+    }
+    btn.disabled = false;
+  });
 
   Account.init();
   initHero();

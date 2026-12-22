@@ -7,7 +7,7 @@
 <meta name="claude:search" content="A journal and catalogue of Indonesian specialty coffee, starting with roasteries in Bandung and Jakarta. Visitors browse a roastery list and a bean list as picture cards, sort them A–Z or by location, filter by origin, taste family, city, process and type, open a coffee to see its price, origin, process, variety, altitude and roaster's notes with a link to the shop listing, and read a coffee glossary, and sign in to keep a wishlist of beans. Clean white design with a black top bar, brown logo and a full-width sliding banner of coffee bean pictures, like a coffee logbook or directory.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/styles.css?v=20261222-2">
+<link rel="stylesheet" href="css/styles.css?v=20261222-3">
 </head>
 <body>
 
@@ -48,7 +48,7 @@
     <div class="hero-track" id="hero-track" tabindex="0" aria-label="Coffee bean pictures. Swipe or drag for more"></div>
     <div class="hero-over wrap">
       <div class="banner-text">
-        <h1>Every Indonesian single origin coffee, documented.</h1>
+        <h1>Every Indonesian roastery's filter coffee</h1>
         <p>A growing record of Indonesia's roasteries, their beans, and the stories behind them.</p>
         <a class="btn btn-light" href="#beans">Explore beans</a>
       </div>
@@ -69,7 +69,7 @@
 
 <!-- ================= ROASTERY ================= -->
 <section data-page="roastery" hidden><div class="wrap band">
-  <div class="page-head"><h1>Roasteries</h1><p class="muted">Independent roasteries in Bandung and Jakarta. Tap one to see the coffees it sells.</p></div>
+  <div class="page-head"><h1>Roasteries</h1><p class="muted">Independent roasteries across Indonesia. Tap one to see the coffees it sells.</p></div>
   <div class="toolbar">
     <input type="search" id="roastery-q" placeholder="Search roastery or area" aria-label="Search roasteries">
     <div id="roastery-sort"></div>
@@ -95,6 +95,7 @@
   <div class="active-filters" id="active-filters"></div>
   <p class="muted small" id="bean-count"></p>
   <div class="grid" id="bean-grid"></div>
+  <div class="more-row" id="bean-more" hidden><span class="muted small" id="bean-more-count" aria-live="polite"></span><button class="btn" id="bean-more-btn"></button></div>
 </div></section>
 
 <!-- ================= GLOSSARY ================= -->
@@ -163,8 +164,7 @@
   <div>
     <h1>Contact us</h1>
     <p class="muted">Know a roastery we haven't logged yet, or want your coffee cupped for the journal? Tell us.</p>
-    <p>Jl. Kopi Nusantara No. 12, Bandung<br>WhatsApp: +62 812-0000-0000<br>hello@example.com</p>
-    <p class="muted small">Sample contact details.</p>
+    <p>Instagram: <a href="https://www.instagram.com/surs.whi/" target="_blank" rel="noopener">@surs.whi</a></p>
   </div>
   <form class="contact" id="contact-form">
     <label for="c-name">Name<input id="c-name" name="name" required></label>
@@ -172,8 +172,9 @@
     <label for="c-topic">Topic
       <select id="c-topic" name="topic"><option>Suggest a roastery</option><option>Suggest a bean</option><option>Correction</option><option>Other</option></select></label>
     <label for="c-msg">Message<textarea id="c-msg" name="message" rows="5" required></textarea></label>
-    <button class="btn btn-dark" type="submit">Send message</button>
-    <p class="ok" id="contact-note" hidden>Thanks. This prototype does not send messages yet.</p>
+    <input type="checkbox" name="botcheck" hidden tabindex="-1" autocomplete="off">
+    <button class="btn btn-dark" type="submit" id="contact-send">Send message</button>
+    <p class="ok" id="contact-note" role="status"></p>
   </form>
 </div></section>
 
@@ -191,16 +192,16 @@
 </dialog>
 
 <!-- Order matters: data, then components, then the app -->
-<script src="js/data/roasteries.js?v=20261222-2"></script>
-<script src="js/data/beans.js?v=20261222-2"></script>
-<script src="js/data/group.js?v=20261222-2"></script>
-<script src="js/data/glossary.js?v=20261222-2"></script>
-<script src="js/data/tastes.js?v=20261222-2"></script>
-<script src="js/data/hero.js?v=20261222-2"></script>
-<script src="js/components.js?v=20261222-2"></script>
-<script src="js/vendor/supabase.js?v=20261222-2"></script>
-<script src="js/config.js?v=20261222-2"></script>
-<script src="js/account.js?v=20261222-2"></script>
-<script src="js/app.js?v=20261222-2"></script>
+<script src="js/data/roasteries.js?v=20261222-3"></script>
+<script src="js/data/beans.js?v=20261222-3"></script>
+<script src="js/data/group.js?v=20261222-3"></script>
+<script src="js/data/glossary.js?v=20261222-3"></script>
+<script src="js/data/tastes.js?v=20261222-3"></script>
+<script src="js/data/hero.js?v=20261222-3"></script>
+<script src="js/components.js?v=20261222-3"></script>
+<script src="js/vendor/supabase.js?v=20261222-3"></script>
+<script src="js/config.js?v=20261222-3"></script>
+<script src="js/account.js?v=20261222-3"></script>
+<script src="js/app.js?v=20261222-3"></script>
 </body>
 </html>
