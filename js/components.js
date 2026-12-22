@@ -21,6 +21,16 @@ const sinceText = (r) => (r.since ? ` · since ${r.since}` : "");
 const formatDate = (d) => { const [y, m, day] = d.split("-").map(Number); return new Date(y, m - 1, day).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }); };
 const initials = (name) => name.split(/\s+/).filter((w) => /^[A-Za-z]/.test(w)).slice(0, 2).map((w) => w[0]).join("").toUpperCase();
 
+/* ---------- Page addresses ----------
+   Every coffee and roastery has its own page, made by tools/build_pages.mjs.
+   On the main page app.js catches clicks on data-hash links and opens the
+   pop-up instead, so these addresses are for search engines and new tabs. */
+const slugify = (s) => String(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+const beanPath = (b) => `beans/${slugify(b.name)}-${b.roastery}/`;
+const roasteryPath = (r) => `roasteries/${r.id}/`;
+const beanLink = (b) => `href="${esc(beanPath(b))}" data-hash="bean-${esc(b.id)}"`;
+const roasteryLink = (r) => `href="${esc(roasteryPath(r))}" data-hash="roastery-${esc(r.id)}"`;
+
 const ATTRS = [["aroma", "Aroma"], ["acidity", "Acidity"], ["body", "Body"], ["flavor", "Flavor"], ["aftertaste", "Aftertaste"]];
 
 /* ---------- Image placeholders (shown when image is null) ---------- */
@@ -76,16 +86,17 @@ function WishButton(id, on, extra = "") {
     ${on ? "♥ In wishlist" : "♡ Add to wishlist"}</button>`;
 }
 
+/* wished = null leaves the wishlist button out (pages without accounts) */
 function BeanCard(b, wished = false) {
   const r = roasteryOf(b);
   return `<article class="card">
-    <a class="card-img" href="#bean-${esc(b.id)}" aria-label="${esc(b.name)}">${BeanImage(b)}${ScoreBadge(b.review)}</a>
+    <a class="card-img" ${beanLink(b)} aria-label="${esc(b.name)}">${BeanImage(b)}${ScoreBadge(b.review)}</a>
     <div class="card-body">
-      <a class="card-title" href="#bean-${esc(b.id)}">${esc(b.name)}</a>
+      <a class="card-title" ${beanLink(b)}>${esc(b.name)}</a>
       <div class="muted small">${esc(r.name)} · ${esc(r.city)}</div>
       <div class="card-price">${b.size ? `<span>${esc(b.size)}</span> · ` : ""}${PriceTag(b)}${b.sizes && b.sizes.length > 1 ? ` <span class="muted n-sizes">· ${b.sizes.length} sizes</span>` : ""}</div>
       <div class="tags"><span class="tag">${esc(b.origin.island)}</span>${b.category ? `<span class="tag tag-p">${esc(b.category)}</span>` : ""}</div>
-      ${WishButton(b.id, wished, "btn-sm")}
+      ${wished === null ? "" : WishButton(b.id, wished, "btn-sm")}
     </div>
   </article>`;
 }
@@ -93,7 +104,7 @@ function BeanCard(b, wished = false) {
 /* ---------- Roastery card (grid) ---------- */
 function RoasteryCard(r) {
   const n = beansOf(r).length;
-  return `<a class="card card-link" href="#roastery-${esc(r.id)}">
+  return `<a class="card card-link" ${roasteryLink(r)}>
     <div class="card-img card-img-wide">${RoasteryImage(r)}</div>
     <div class="card-body">
       <span class="card-title">${esc(r.name)}</span>
@@ -102,6 +113,17 @@ function RoasteryCard(r) {
     </div>
   </a>`;
 }
+
+/* ---------- Home sections (also written into index.html by tools/build_pages.mjs) ---------- */
+function HomeStats() {
+  const cities = [...new Set(ROASTERIES.map((r) => r.city))].sort();
+  const singles = BEANS.filter((b) => /single origin|specialty/i.test(b.category || "") && !/espresso/i.test(b.category || ""));
+  return [
+    [ROASTERIES.length, "roasteries"], [BEANS.length, "coffees listed"], [singles.length, "single-origin & specialty lots"], [cities.length, "cities: " + cities.join(" & ")]
+  ].map(([n, l]) => `<div class="stat"><b>${esc(n)}</b><span>${esc(l)}</span></div>`).join("");
+}
+const homeBeans = () => ROASTERIES.flatMap((r) => beansOf(r).filter((b) => b.notes).slice(0, 2)).slice(0, 4);   // a few from each roastery
+const homeRoasteries = () => [...ROASTERIES].sort((a, b) => beansOf(b).length - beansOf(a).length || a.name.localeCompare(b.name)).slice(0, 4);
 
 /* ---------- Toolbar pieces ---------- */
 /* One column of checkboxes inside the Beans "Filter" dropdown */
@@ -140,7 +162,7 @@ function BeanDetail(item, wished = false, sizeIdx = 0) {
   return `<div class="detail">
     <div class="detail-img">${BeanImage(b)}${ScoreBadge(rv, "lg")}</div>
     <div class="detail-body">
-      <a class="muted small" href="#roastery-${esc(item.roastery)}">${esc(r.name)} · ${place(r)} →</a>
+      <a class="muted small" ${roasteryLink({ id: item.roastery })}>${esc(r.name)} · ${place(r)} →</a>
       <h2 id="modal-title">${esc(b.name)}</h2>
       ${rv ? `<p class="verdict">${rv.score} points · ${scoreLabel(rv.score)}</p>` : `<p class="muted">Not cupped yet</p>`}
       ${sizes.length > 1
@@ -184,7 +206,7 @@ function RoasteryDetail(r) {
       <p class="small">${r.shop ? `<a href="${esc(r.shop)}" target="_blank" rel="noopener">Official shop →</a>` : ""}${r.website ? ` &nbsp; <a href="${esc(r.website)}" target="_blank" rel="noopener">Website →</a>` : ""}${r.instagram ? ` &nbsp; <a href="${esc(r.instagram)}" target="_blank" rel="noopener">Instagram →</a>` : ""}</p>
       <h3>Coffees listed (${list.length})</h3>
       ${list.length ? `<div class="mini-list">${list.map((b) => `
-        <a href="#bean-${esc(b.id)}" class="mini">
+        <a ${beanLink(b)} class="mini">
           <span class="mini-img">${BeanImage(b)}</span>
           <span><b>${esc(b.name)}</b><br><span class="muted small">${b.size ? esc(b.size) + " · " : ""}${b.price != null ? rupiah(b.price) : "price not listed"}</span></span>
         </a>`).join("")}</div>` : `<p class="muted">No coffees listed yet.</p>`}
