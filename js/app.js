@@ -78,15 +78,9 @@
 
   /* ---------- HOME ---------- */
   function renderHome() {
-    const cities = unique(ROASTERIES.map((r) => r.city));
-    const singles = BEANS.filter((b) => /single origin|specialty/i.test(b.category || "") && !/espresso/i.test(b.category || ""));
-    $("#home-stats").innerHTML = [
-      [ROASTERIES.length, "roasteries"], [BEANS.length, "coffees listed"], [singles.length, "single-origin & specialty lots"], [cities.length, "cities: " + cities.join(" & ")]
-    ].map(([n, l]) => `<div class="stat"><b>${esc(n)}</b><span>${l}</span></div>`).join("");
-    const latest = ROASTERIES.flatMap((r) => beansOf(r).filter((b) => b.notes).slice(0, 2)).slice(0, 4);   // a few from each roastery
-    $("#home-beans").innerHTML = latest.map((b) => BeanCard(b, Account.has(b.id))).join("");
-    const featured = [...ROASTERIES].sort(roasterySorters.beans).slice(0, 4);
-    $("#home-roasteries").innerHTML = featured.map(RoasteryCard).join("");
+    $("#home-stats").innerHTML = HomeStats();
+    $("#home-beans").innerHTML = homeBeans().map((b) => BeanCard(b, Account.has(b.id))).join("");
+    $("#home-roasteries").innerHTML = homeRoasteries().map(RoasteryCard).join("");
   }
 
   /* ---------- BEANS ---------- */
@@ -290,6 +284,14 @@
   addEventListener("hashchange", route);
 
   /* ---------- Events ---------- */
+  /* Links carry a real page address; a plain click stays in the app and uses the # address.
+     Ctrl/Cmd-click, middle click and "open in new tab" go to the real page. */
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest("a[data-hash]");
+    if (!a || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    location.hash = a.dataset.hash;
+  });
   document.addEventListener("click", (e) => {
     // close dropdowns when clicking elsewhere
     if (!e.target.closest("#main-menu, #menu-toggle")) setMenu(false);

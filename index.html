@@ -3,11 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CoffeeLog Coffee Journal</title>
+<title>Indonesian Filter Coffee Beans &amp; Local Roasteries | CoffeeLog</title>
+<meta name="description" content="Browse filter coffee beans from local roasteries across Indonesia. Compare Indonesian single origins from Java, Sumatra, Bali and more by process, tasting notes and price.">
+<link rel="canonical" href="https://fyxuki.github.io/CoffeeLog/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="CoffeeLog">
+<meta property="og:title" content="Indonesian Filter Coffee Beans &amp; Local Roasteries">
+<meta property="og:description" content="Browse filter coffee beans from local roasteries across Indonesia.">
+<meta property="og:url" content="https://fyxuki.github.io/CoffeeLog/">
+<meta property="og:image" content="https://fyxuki.github.io/CoffeeLog/assets/hero/Hero-1.jpg">
 <meta name="claude:search" content="A journal and catalogue of Indonesian specialty coffee, starting with roasteries in Bandung and Jakarta. Visitors browse a roastery list and a bean list as picture cards, sort them A–Z or by location, filter by origin, taste family, city, process and type, open a coffee to see its price, origin, process, variety, altitude and roaster's notes with a link to the shop listing, and read a coffee glossary, and sign in to keep a wishlist of beans. Clean white design with a black top bar, brown logo and a full-width sliding banner of coffee bean pictures, like a coffee logbook or directory.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/styles.css?v=20261222-3">
+<link rel="stylesheet" href="css/styles.css?v=20261222-4">
 </head>
 <body>
 
@@ -18,12 +26,12 @@
 </div></div>
 
 <header class="nav"><div class="wrap">
-  <a class="logo" href="#home"><img src="assets/logo.png" alt="">CoffeeLog</a>
+  <a class="logo" href="./" data-hash="home"><img src="assets/logo.png" alt="">CoffeeLog</a>
   <nav class="menu" aria-label="Main">
-    <a href="#home" data-nav="home">Home</a>
-    <a href="#roastery" data-nav="roastery">Roastery</a>
-    <a href="#beans" data-nav="beans">Beans</a>
-    <a href="#glossary" data-nav="glossary">Glossary</a>
+    <a href="./" data-hash="home" data-nav="home">Home</a>
+    <a href="roasteries/" data-hash="roastery" data-nav="roastery">Roastery</a>
+    <a href="beans/" data-hash="beans" data-nav="beans">Beans</a>
+    <a href="glossary/" data-hash="glossary" data-nav="glossary">Glossary</a>
     <a href="#account" data-nav="account" class="nav-login" id="nav-login">Log in</a>
   </nav>
   <div class="menu-wrap">
@@ -34,7 +42,7 @@
         <a href="#wishlist" id="menu-wish" hidden>Wishlist <span id="menu-wish-count"></span></a>
       </div>
       <div class="dd-group">
-        <a href="#home">Home</a><a href="#roastery">Roastery</a><a href="#beans">Beans</a><a href="#glossary">Glossary</a><a href="#contact">Contact Us</a>
+        <a href="./" data-hash="home">Home</a><a href="roasteries/" data-hash="roastery">Roastery</a><a href="beans/" data-hash="beans">Beans</a><a href="glossary/" data-hash="glossary">Glossary</a><a href="#contact">Contact Us</a>
       </div>
     </nav>
   </div>
@@ -50,7 +58,7 @@
       <div class="banner-text">
         <h1>Every Indonesian roastery's filter coffee</h1>
         <p>A growing record of Indonesia's roasteries, their beans, and the stories behind them.</p>
-        <a class="btn btn-light" href="#beans">Explore beans</a>
+        <a class="btn btn-light" href="beans/" data-hash="beans">Explore beans</a>
       </div>
     </div>
   </div>
@@ -58,11 +66,11 @@
     <div class="stats" id="home-stats"></div>
   </div>
   <div class="wrap band">
-    <div class="section-head"><h2>From the catalogue</h2><a class="more" href="#beans">All beans →</a></div>
+    <div class="section-head"><h2>From the catalogue</h2><a class="more" href="beans/" data-hash="beans">All beans →</a></div>
     <div class="grid" id="home-beans"></div>
   </div>
   <div class="band band-soft"><div class="wrap">
-    <div class="section-head"><h2>Roasteries</h2><a class="more" href="#roastery">All roasteries →</a></div>
+    <div class="section-head"><h2>Roasteries</h2><a class="more" href="roasteries/" data-hash="roastery">All roasteries →</a></div>
     <div class="grid grid-wide" id="home-roasteries"></div>
   </div></div>
 </section>
@@ -182,7 +190,7 @@
 
 <footer><div class="wrap">
   <div><img src="assets/logo.png" alt="CoffeeLog"></div>
-  <nav class="foot-links"><a href="#home">Home</a><a href="#roastery">Roastery</a><a href="#beans">Beans</a><a href="#glossary">Glossary</a><a href="#contact">Contact Us</a></nav>
+  <nav class="foot-links"><a href="./" data-hash="home">Home</a><a href="roasteries/" data-hash="roastery">Roastery</a><a href="beans/" data-hash="beans">Beans</a><a href="indonesia-single-origin/">Indonesia single origin</a><a href="glossary/" data-hash="glossary">Glossary</a><a href="#contact">Contact Us</a></nav>
   <div>© 2026 CoffeeLog · Indonesian coffee journal · Prices from official shops, checked 22 Dec 2026</div>
 </div></footer>
 
@@ -192,16 +200,16 @@
 </dialog>
 
 <!-- Order matters: data, then components, then the app -->
-<script src="js/data/roasteries.js?v=20261222-3"></script>
-<script src="js/data/beans.js?v=20261222-3"></script>
-<script src="js/data/group.js?v=20261222-3"></script>
-<script src="js/data/glossary.js?v=20261222-3"></script>
-<script src="js/data/tastes.js?v=20261222-3"></script>
-<script src="js/data/hero.js?v=20261222-3"></script>
-<script src="js/components.js?v=20261222-3"></script>
-<script src="js/vendor/supabase.js?v=20261222-3"></script>
-<script src="js/config.js?v=20261222-3"></script>
-<script src="js/account.js?v=20261222-3"></script>
-<script src="js/app.js?v=20261222-3"></script>
+<script src="js/data/roasteries.js?v=20261222-4"></script>
+<script src="js/data/beans.js?v=20261222-4"></script>
+<script src="js/data/group.js?v=20261222-4"></script>
+<script src="js/data/glossary.js?v=20261222-4"></script>
+<script src="js/data/tastes.js?v=20261222-4"></script>
+<script src="js/data/hero.js?v=20261222-4"></script>
+<script src="js/components.js?v=20261222-4"></script>
+<script src="js/vendor/supabase.js?v=20261222-4"></script>
+<script src="js/config.js?v=20261222-4"></script>
+<script src="js/account.js?v=20261222-4"></script>
+<script src="js/app.js?v=20261222-4"></script>
 </body>
 </html>

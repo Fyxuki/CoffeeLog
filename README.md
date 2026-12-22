@@ -1,10 +1,10 @@
 # CoffeeLog
 
-A journal of Indonesian specialty coffee: roasteries and the beans they roast, starting with Bandung and Jakarta. Plain HTML, CSS and JavaScript, no build step.
+A journal of Indonesian specialty coffee: roasteries and the beans they roast, starting with Bandung and Jakarta. Plain HTML, CSS and JavaScript. When `main` is pushed, GitHub Actions also builds a page for every coffee, roastery and origin (see "Pages for search engines").
 
 ## Deploy on GitHub Pages
 1. Create a repository on GitHub and upload everything in this folder (keep the folder structure; `index.html` must be at the top level).
-2. In the repository go to **Settings → Pages**, set **Source** to "Deploy from a branch", pick `main` and `/ (root)`, and save.
+2. In the repository go to **Settings → Pages**, set **Source** to "GitHub Actions".
 3. After a minute the site is live at `https://<your-username>.github.io/<repository-name>/`.
 
 ## Folder structure
@@ -40,6 +40,10 @@ All roasteries, beans and scores in this version are sample data.
 ## Beans filters
 
 The Beans page has one **Filters** dropdown with three sections: Origins (regions grouped by island), Taste (flavour families from `js/data/tastes.js`) and Roastery & process (city, process, show).
+
+## Pages for search engines
+
+`node tools/build_pages.mjs` copies the site to `_site/` and adds real pages made from `js/data/`: `/beans/`, `/roasteries/` (and `/roasteries/city/…` for cities with two or more roasteries), `/indonesia-single-origin/` (and one page per island), `/glossary/`, plus `sitemap.xml`. The deploy workflow runs it on every push, so nothing generated is committed. Header, footer and cards come from `index.html` and `js/components.js`. If the site moves to another address, change `SITE` in the script and the addresses at the top of `index.html`.
 
 ## Accounts and wishlist (Supabase)
 

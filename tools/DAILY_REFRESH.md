@@ -32,8 +32,11 @@ Tokopedia store (the `shop` field in `js/data/roasteries.js`).
    set `image` on every size of that coffee, and append the file to
    /mnt/project-files/bean-catalog/Roastery_Bean_Images_HD_All.zip (`zip -q -j`).
    The URLs expire, so download them in the same run.
-5. `python3 tools/catalog_sync.py apply patch.json`, check the beans count, commit to
-   `main` and push (GitHub Pages deploys on push).
+5. `python3 tools/catalog_sync.py apply patch.json`, check the beans count, then run
+   `node tools/build_pages.mjs` and check that it finishes without an error (it writes
+   to `_site/`, which git ignores). Commit to `main` and push. The deploy runs the same
+   script, so new coffees get their own page and sitemap entry; if it fails, the site
+   stays on the previous version.
 
 ## Notes from the first run (10 Dec 2026)
 
