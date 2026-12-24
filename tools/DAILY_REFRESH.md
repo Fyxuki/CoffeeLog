@@ -4,7 +4,7 @@ If the catalogue spreadsheet changed since the last run, first run
 `python3 tools/build_from_catalog.py <xlsx>` and copy any new photos from the
 project's photo zip into `assets/beans/` (names = the sheet's Image File Name).
 
-Runs every day at 02:40 Asia/Jakarta. Source of truth: each roastery's official
+Runs every day at 9:00 AM Asia/Jakarta, reading only that day's stores (see "Store rotation" below). Source of truth: each roastery's official
 Tokopedia store (the `shop` field in `js/data/roasteries.js`).
 
 1. For each roastery, open `<shop>/product?perpage=80` in a real browser, scroll to the
@@ -66,3 +66,22 @@ Tokopedia store (the `shop` field in `js/data/roasteries.js`).
 For hayati, arutala, kurokoffee, tatido and navva, add only filter (non-espresso)
 coffees: skip espresso roasts, Navva's "Premium 100% ..." lines and its flavour-infused
 coffees. Navva's Tokopedia store is navva-roastery ("Navva Roastery").
+
+## Store rotation (since 25 Dec 2026)
+
+The person asked to read fewer stores per day so Tokopedia blocks less, with every
+store fully checked at least once a month. `tools/rotation.json` holds the plan:
+
+1. Today's group = `groups` key `"ABCDE"[(today - start).days % 5]` (Jakarta date).
+2. Add every store whose `last_full` is more than 5 days before today (carry-over
+   for stores that were blocked). If that makes more than 5 stores, take the 5
+   stalest and leave the rest for tomorrow.
+3. Read only those stores (all store-list pages), compare, and put only their
+   confirmed listings in `checked`. New coffees from those stores are added as usual.
+4. Set `last_full` to today for each store whose store-list pages all loaded. A
+   store with any blank page keeps its old date, so it is carried over.
+5. Commit rotation.json with the data. In the report, name the stores read, any
+   carried over, and any store whose `last_full` is now older than 14 days.
+
+The header reads "Prices updated <date> · shops rechecked in rotation";
+each listing's pop-up shows its own "Price checked" date.

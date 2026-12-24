@@ -77,8 +77,10 @@ def bump(checked=None):
     html = INDEX.read_text(encoding="utf-8")
     if checked:
         label = f"{checked.day} {checked.strftime('%b %Y')}"
-        html = re.sub(r"Prices checked [^<]*<", f"Prices checked {label}<", html)
-        html = re.sub(r"checked \d{1,2} \w{3} \d{4}", f"checked {label}", html)
+        # Shops are read in rotation (tools/rotation.json), so the header gives the date of
+        # the latest update; each listing's pop-up shows its own "Price checked" date.
+        html = re.sub(r"Prices (?:checked|updated) [^<]*<", f"Prices updated {label} · shops rechecked in rotation<", html)
+        html = re.sub(r"(?:checked|updated) \d{1,2} \w{3} \d{4}", f"updated {label}", html)
     today = jakarta_today().strftime("%Y%m%d")
     cur = re.search(r"\?v=(\d{8})-(\d+)", html)
     n = int(cur.group(2)) + 1 if cur and cur.group(1) == today else 1
