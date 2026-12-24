@@ -13,22 +13,24 @@
   /* ---------- State (remembered in this browser) ---------- */
   const EMPTY_FILTERS = () => ({ island: [], taste: [], city: [], process: [], category: [] });
   const state = {
-    beans: { q: "", filters: EMPTY_FILTERS(), sort: "az" },
+    beans: { q: "", filters: EMPTY_FILTERS(), sort: "random" },   // random order until a sort is picked
     roastery: { q: "", sort: "az" }
   };
   try {
     const saved = JSON.parse(localStorage.getItem("surya-journal") || "{}");
-    if (saved.beans && saved.beans.sort) state.beans.sort = saved.beans.sort;
     if (saved.beans && saved.beans.filters) for (const k in state.beans.filters) if (Array.isArray(saved.beans.filters[k])) state.beans.filters[k] = saved.beans.filters[k];
     if (saved.roastery && saved.roastery.sort) state.roastery.sort = saved.roastery.sort;
   } catch (e) {}
   const save = () => { try { localStorage.setItem("surya-journal", JSON.stringify(state)); } catch (e) {} };
 
   /* ---------- Sorting options ---------- */
-  const BEAN_SORTS = [["az", "Name A–Z"], ["za", "Name Z–A"], ["location", "Roastery location"], ["origin", "Origin"], ["price", "Price: low to high"], ["price-desc", "Price: high to low"]];
+  const BEAN_SORTS = [["random", "Random"], ["az", "Name A–Z"], ["za", "Name Z–A"], ["location", "Roastery location"], ["origin", "Origin"], ["price", "Price: low to high"], ["price-desc", "Price: high to low"]];
   const ROASTERY_SORTS = [["az", "Name A–Z"], ["za", "Name Z–A"], ["location", "Location (city, area)"], ["beans", "Most coffees listed"]];
 
+  /* A fresh random order on every visit, kept while filtering so cards don't jump */
+  const shuffled = new Map(BEANS.map((b) => [b.id, Math.random()]));
   const beanSorters = {
+    random: (a, b) => shuffled.get(a.id) - shuffled.get(b.id),
     az: byName,
     za: (a, b) => b.name.localeCompare(a.name),
     location: (a, b) => (roasteryOf(a).city + (roasteryOf(a).area || "")).localeCompare(roasteryOf(b).city + (roasteryOf(b).area || "")) || byName(a, b),
@@ -122,9 +124,7 @@
   function renderBeans(keepShown = false) {
     const list = filteredBeans();
     if (!keepShown) beansShown = BEAN_BATCH;
-    $("#bean-count").textContent = `${list.length} of ${BEANS.length} beans`;
     $("#filter-apply").textContent = `Show ${list.length} bean${list.length === 1 ? "" : "s"}`;
-    $("#filter-total").textContent = `${list.length} of ${BEANS.length} beans`;
     $("#bean-grid").innerHTML = list.length
       ? beanCards(list.slice(0, beansShown))
       : `<div class="empty">No beans match these filters. <button class="link" data-reset="beans">Clear filters</button></div>`;
