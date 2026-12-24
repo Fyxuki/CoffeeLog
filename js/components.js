@@ -122,7 +122,21 @@ function HomeStats() {
     [ROASTERIES.length, "roasteries"], [BEANS.length, "coffees listed"], [singles.length, "single-origin & specialty lots"], [cities.length, "cities: " + cities.join(" & ")]
   ].map(([n, l]) => `<div class="stat"><b>${esc(n)}</b><span>${esc(l)}</span></div>`).join("");
 }
-const homeBeans = () => ROASTERIES.flatMap((r) => beansOf(r).filter((b) => b.notes).slice(0, 2)).slice(0, 4);   // a few from each roastery
+const homeBeans = () => ROASTERIES.flatMap((r) => beansOf(r).filter((b) => b.notes).slice(0, 2)).slice(0, 4);   // fixed picks for the generated page; visitors get randomHomeBeans()
+/* Copy of a list in random order */
+function shuffle(list) {
+  const out = [...list];
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [out[i], out[j]] = [out[j], out[i]];
+  }
+  return out;
+}
+/* Random coffees for the home page, each from a different roastery */
+function randomHomeBeans() {
+  const seen = new Set();
+  return shuffle(BEANS.filter((b) => b.notes)).filter((b) => !seen.has(b.roastery) && seen.add(b.roastery)).slice(0, 4);
+}
 const homeRoasteries = () => [...ROASTERIES].sort((a, b) => beansOf(b).length - beansOf(a).length || a.name.localeCompare(b.name)).slice(0, 4);
 
 /* ---------- Toolbar pieces ---------- */
