@@ -79,9 +79,10 @@
   }
 
   /* ---------- HOME ---------- */
+  const homePicks = randomHomeBeans();   // new on every visit, but kept while the page is open
   function renderHome() {
     $("#home-stats").innerHTML = HomeStats();
-    $("#home-beans").innerHTML = homeBeans().map((b) => BeanCard(b, Account.has(b.id))).join("");
+    $("#home-beans").innerHTML = homePicks.map((b) => BeanCard(b, Account.has(b.id))).join("");
     $("#home-roasteries").innerHTML = homeRoasteries().map(RoasteryCard).join("");
   }
 
