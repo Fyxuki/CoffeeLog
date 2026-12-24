@@ -16,9 +16,9 @@ if (OUT === ROOT || ROOT.startsWith(OUT + path.sep)) throw new Error("The output
 
 const read = (f) => fs.readFileSync(path.join(ROOT, f), "utf8");
 const { BEANS, ROASTERIES, GLOSSARY, esc, slugify, roasteryOf, beansOf, orNA, place, sinceText, PriceTag, formatDate,
-  BeanImage, RoasteryImage, BeanCard, RoasteryCard, beanPath, roasteryPath, HomeStats, homeBeans, homeRoasteries } = new Function(
+  BeanImage, RoasteryImage, BeanCard, RoasteryCard, MapsList, beanPath, roasteryPath, HomeStats, homeBeans, homeRoasteries } = new Function(
   ["js/data/roasteries.js", "js/data/beans.js", "js/data/group.js", "js/data/glossary.js", "js/components.js"].map(read).join("\n") +
-  "\nreturn { BEANS, ROASTERIES, GLOSSARY, esc, slugify, roasteryOf, beansOf, orNA, place, sinceText, PriceTag, formatDate, BeanImage, RoasteryImage, BeanCard, RoasteryCard, beanPath, roasteryPath, HomeStats, homeBeans, homeRoasteries };")();
+  "\nreturn { BEANS, ROASTERIES, GLOSSARY, esc, slugify, roasteryOf, beansOf, orNA, place, sinceText, PriceTag, formatDate, BeanImage, RoasteryImage, BeanCard, RoasteryCard, MapsList, beanPath, roasteryPath, HomeStats, homeBeans, homeRoasteries };")();
 if (!BEANS.length || !ROASTERIES.length) throw new Error("No beans or roasteries found in js/data/");
 
 /* ---------- Copy the repository ---------- */
@@ -169,7 +169,7 @@ for (const r of ROASTERIES) {
     body: `<div class="detail detail-roastery page-detail"><div class="detail-img">${RoasteryImage(r)}</div><div class="detail-body">
 <span class="muted small">${cities.includes(r.city) ? `<a href="${cityPath(r.city)}">${place(r)}</a>` : place(r)}${sinceText(r)}</span>
 <h1>${esc(r.name)}</h1><p>${esc(r.about)}</p>
-<p class="small">${out.map(([t, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${t} →</a>`).join(" &nbsp; ")}</p></div></div>` +
+<p class="small">${out.map(([t, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${t} →</a>`).join(" &nbsp; ")}</p>${MapsList(r)}</div></div>` +
       section(`Coffees from ${r.name} (${beans.length})`, beans.length ? cards(beans) : `<p class="muted">No coffees listed yet.</p>`)
   });
 }

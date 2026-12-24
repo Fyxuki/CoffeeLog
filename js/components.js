@@ -101,17 +101,24 @@ function BeanCard(b, wished = false) {
   </article>`;
 }
 
+/* ---------- Google Maps links of a roastery, one per place ---------- */
+const mapsLink = (m, text) => `<a href="${esc(m.url)}" target="_blank" rel="noopener">${esc(text)}</a>`;
+const MapsList = (r) => (r.maps && r.maps.length ? `<div><h3>On Google Maps</h3><ul class="maps-list">${r.maps.map((m) =>
+  `<li>${mapsLink(m, m.name + " →")}<span class="muted small">${esc(m.address)}</span></li>`).join("")}</ul></div>` : "");
+
 /* ---------- Roastery card (grid) ---------- */
 function RoasteryCard(r) {
-  const n = beansOf(r).length;
-  return `<a class="card card-link" ${roasteryLink(r)}>
-    <div class="card-img card-img-wide">${RoasteryImage(r)}</div>
+  const n = beansOf(r).length, maps = r.maps || [];
+  return `<article class="card">
+    <a class="card-img card-img-wide" ${roasteryLink(r)} aria-label="${esc(r.name)}">${RoasteryImage(r)}</a>
     <div class="card-body">
-      <span class="card-title">${esc(r.name)}</span>
+      <a class="card-title" ${roasteryLink(r)}>${esc(r.name)}</a>
       <div class="muted small">${place(r)}${sinceText(r)}</div>
       <div class="small">${n} coffee${n === 1 ? "" : "s"} listed</div>
+      ${maps.length ? `<div class="small card-maps">${maps.length === 1 ? mapsLink(maps[0], "Google Maps →")
+        : `<span class="muted">Google Maps:</span> ${maps.map((m) => mapsLink(m, m.address)).join(" · ")}`}</div>` : ""}
     </div>
-  </a>`;
+  </article>`;
 }
 
 /* ---------- Home sections (also written into index.html by tools/build_pages.mjs) ---------- */
@@ -208,9 +215,11 @@ function BeanDetail(item, wished = false, sizeIdx = 0) {
   </div>`;
 }
 
-/* ---------- Roastery detail (modal) ---------- */
+/* ---------- Roastery detail (modal) ----------
+   Shows a few random coffees, new each time it opens; the roastery's own page lists them all. */
+const ROASTERY_PICKS = 4;
 function RoasteryDetail(r) {
-  const list = beansOf(r);
+  const all = beansOf(r), list = shuffle(all).slice(0, ROASTERY_PICKS);
   return `<div class="detail detail-roastery">
     <div class="detail-img">${RoasteryImage(r)}</div>
     <div class="detail-body">
@@ -218,12 +227,14 @@ function RoasteryDetail(r) {
       <h2 id="modal-title">${esc(r.name)}</h2>
       <p>${esc(r.about)}</p>
       <p class="small">${r.shop ? `<a href="${esc(r.shop)}" target="_blank" rel="noopener">Official shop →</a>` : ""}${r.website ? ` &nbsp; <a href="${esc(r.website)}" target="_blank" rel="noopener">Website →</a>` : ""}${r.instagram ? ` &nbsp; <a href="${esc(r.instagram)}" target="_blank" rel="noopener">Instagram →</a>` : ""}</p>
-      <h3>Coffees listed (${list.length})</h3>
+      ${MapsList(r)}
+      <h3>${all.length > list.length ? `${list.length} of ${all.length} coffees` : `Coffees listed (${all.length})`}</h3>
       ${list.length ? `<div class="mini-list">${list.map((b) => `
         <a ${beanLink(b)} class="mini">
           <span class="mini-img">${BeanImage(b)}</span>
           <span><b>${esc(b.name)}</b><br><span class="muted small">${b.size ? esc(b.size) + " · " : ""}${b.price != null ? rupiah(b.price) : "price not listed"}</span></span>
         </a>`).join("")}</div>` : `<p class="muted">No coffees listed yet.</p>`}
+      ${all.length > list.length ? `<p class="small"><a href="${esc(roasteryPath(r))}">See all ${all.length} coffees →</a></p>` : ""}
     </div>
   </div>`;
 }
