@@ -65,7 +65,10 @@ const urlPath = (p) => p.split("/").map(encodeURIComponent).join("/");
 const BeanImage = (b) => (b.image
   ? `<img src="${esc(urlPath(b.image))}" alt="${esc(b.name)}" loading="lazy" data-alts="${esc((b.imageAlts || []).map(urlPath).join("|"))}" data-ph="${esc(b.name)}">`
   : BagPlaceholder(b.name));
-const RoasteryImage = (r) => (r.image ? `<img src="${esc(r.image)}" alt="${esc(r.name)}" loading="lazy">` : ShopPlaceholder(r.name));
+const RoasteryImage = (r) => (r.image ? `<img src="${esc(r.image)}" alt="${esc(r.name)}" loading="lazy"${r.imagePos ? ` style="object-position: ${esc(r.imagePos)}"` : ""}>` : ShopPlaceholder(r.name));
+/* Who took the roastery photo; links to where it was posted */
+const PhotoCredit = (r) => (r.image && r.imageCredit
+  ? `<a class="photo-credit" href="${esc(r.imageCredit.url)}" target="_blank" rel="noopener">Photo: ${esc(r.imageCredit.name)}, Google Maps</a>` : "");
 
 /* ---------- Score badge ---------- */
 function ScoreBadge(review, size = "") {
@@ -221,7 +224,7 @@ const ROASTERY_PICKS = 4;
 function RoasteryDetail(r) {
   const all = beansOf(r), list = shuffle(all).slice(0, ROASTERY_PICKS);
   return `<div class="detail detail-roastery">
-    <div class="detail-img">${RoasteryImage(r)}</div>
+    <div class="detail-img">${RoasteryImage(r)}${PhotoCredit(r)}</div>
     <div class="detail-body">
       <span class="muted small">${place(r)}${sinceText(r)}</span>
       <h2 id="modal-title">${esc(r.name)}</h2>
