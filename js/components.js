@@ -118,8 +118,9 @@ function RoasteryCard(r) {
       <a class="card-title" ${roasteryLink(r)}>${esc(r.name)}</a>
       <div class="muted small">${place(r)}${sinceText(r)}</div>
       <div class="small">${n} coffee${n === 1 ? "" : "s"} listed</div>
-      ${maps.length ? `<div class="small card-maps">${maps.length === 1 ? mapsLink(maps[0], "Google Maps →")
-        : `<span class="muted">Google Maps:</span> ${maps.map((m) => mapsLink(m, m.address)).join(" · ")}`}</div>` : ""}
+      ${maps.length > 1 ? `<div class="small"><span class="muted">Google Maps:</span> ${maps.map((m) => mapsLink(m, m.address)).join(" · ")}</div>` : ""}
+      ${maps.length === 1 || r.instagram ? `<div class="small card-links">${maps.length === 1 ? mapsLink(maps[0], "Google Maps →") : ""}${r.instagram
+        ? `<a href="${esc(r.instagram)}" target="_blank" rel="noopener" aria-label="${esc(r.name)} on Instagram">Instagram →</a>` : ""}</div>` : ""}
     </div>
   </article>`;
 }
