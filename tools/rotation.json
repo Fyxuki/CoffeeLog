@@ -1,5 +1,5 @@
 {
-  "_about": "Daily refresh rotation (person, 24 Dec 2026): read only a few stores per day so Tokopedia blocks less. Groups cycle A-E; day = (days since 2026-12-25) mod 5. A store is 'fully read' only when every page of its store list loaded. Any store whose last_full is more than 5 days old is added to that day's group (carry-over), so every store is fully checked at least once a month even after blocks.",
+  "_about": "Daily refresh rotation (person, 24 Dec 2026): read only a few stores per day so Tokopedia blocks less. Groups cycle A-E; day = (days since 2026-12-25) mod 5. A store is 'fully read' only when every page of its store list loaded. Any store whose last_full is 5 or more days old is added to that day's group (carry-over), so every store is fully checked at least once a month even after blocks.",
   "start": "2026-12-25",
   "groups": {
     "A": [
