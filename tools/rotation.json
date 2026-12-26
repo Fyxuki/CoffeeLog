@@ -2,17 +2,47 @@
   "_about": "Daily refresh rotation (person, 24 Dec 2026): read only a few stores per day so Tokopedia blocks less. Groups cycle A-E; day = (days since 2026-12-25) mod 5. A store is 'fully read' only when every page of its store list loaded. Any store whose last_full is more than 5 days old is added to that day's group (carry-over), so every store is fully checked at least once a month even after blocks.",
   "start": "2026-12-25",
   "groups": {
-    "A": ["fugol", "kurokoffee", "espresso-embassy"],
-    "B": ["navva", "herd", "morning-person"],
-    "C": ["arutala", "hana", "ultra"],
-    "D": ["jr", "ttkr", "thf"],
-    "E": ["makmur-jaya", "hayati", "tatido"]
+    "A": [
+      "fugol",
+      "kurokoffee",
+      "espresso-embassy"
+    ],
+    "B": [
+      "navva",
+      "herd",
+      "morning-person"
+    ],
+    "C": [
+      "arutala",
+      "hana",
+      "ultra"
+    ],
+    "D": [
+      "jr",
+      "ttkr",
+      "thf"
+    ],
+    "E": [
+      "makmur-jaya",
+      "hayati",
+      "tatido"
+    ]
   },
   "last_full": {
-    "herd": "2026-12-24", "espresso-embassy": "2026-12-24", "fugol": "2026-12-22",
-    "morning-person": "2026-12-24", "ttkr": "2026-12-24", "hana": "2026-12-24",
-    "ultra": "2026-12-24", "thf": "2026-12-24", "makmur-jaya": "2026-12-24",
-    "hayati": "2026-12-24", "kurokoffee": "2026-12-24", "jr": "2026-12-24",
-    "arutala": "2026-12-24", "navva": "2026-12-22", "tatido": "2026-12-22"
+    "herd": "2026-12-26",
+    "espresso-embassy": "2026-12-24",
+    "fugol": "2026-12-22",
+    "morning-person": "2026-12-24",
+    "ttkr": "2026-12-24",
+    "hana": "2026-12-24",
+    "ultra": "2026-12-24",
+    "thf": "2026-12-24",
+    "makmur-jaya": "2026-12-24",
+    "hayati": "2026-12-24",
+    "kurokoffee": "2026-12-24",
+    "jr": "2026-12-24",
+    "arutala": "2026-12-24",
+    "navva": "2026-12-22",
+    "tatido": "2026-12-22"
   }
 }
