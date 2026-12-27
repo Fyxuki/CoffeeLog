@@ -73,7 +73,7 @@ The person asked to read fewer stores per day so Tokopedia blocks less, with eve
 store fully checked at least once a month. `tools/rotation.json` holds the plan:
 
 1. Today's group = `groups` key `"ABCDE"[(today - start).days % 5]` (Jakarta date).
-2. Add every store whose `last_full` is more than 5 days before today (carry-over
+2. Add every store whose `last_full` is 5 or more days before today (carry-over
    for stores that were blocked). If that makes more than 5 stores, take the 5
    stalest and leave the rest for tomorrow.
 3. Read only those stores (all store-list pages), compare, and put only their
