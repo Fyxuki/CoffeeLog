@@ -80,7 +80,13 @@ store fully checked at least once a month. `tools/rotation.json` holds the plan:
    confirmed listings in `checked`. New coffees from those stores are added as usual.
 4. Set `last_full` to today for each store whose store-list pages all loaded. A
    store with any blank page keeps its old date, so it is carried over.
-5. Commit rotation.json with the data. In the report, name the stores read, any
+5. Multi-page stores (`pages` in rotation.json: Fugol, Navva, Arutala, JR) may be read
+   a page or two a day. Record each loaded page in `pages_read` with today's date and
+   confirm the listings found on it. The store counts as fully checked once every page
+   has a date within the last 4 days; then set `last_full` to the oldest of those dates.
+   Prefer the overdue store's unread pages first. If ~2 page loads a day can't cover
+   every store within a month, say so in the report.
+6. Commit rotation.json with the data. In the report, name the stores read, any
    carried over, and any store whose `last_full` is now older than 14 days.
 
 The header reads "Prices updated <date> · shops rechecked in rotation";

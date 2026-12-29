@@ -44,5 +44,20 @@
     "arutala": "2026-12-24",
     "navva": "2026-12-22",
     "tatido": "2026-12-28"
-  }
+  },
+  "pages": {
+    "fugol": 4,
+    "navva": 4,
+    "arutala": 3,
+    "jr": 2
+  },
+  "pages_read": {
+    "fugol": {
+      "1": "2026-12-27"
+    },
+    "navva": {},
+    "arutala": {},
+    "jr": {}
+  },
+  "_pages_about": "Multi-page stores (person/coordinator, 29 Dec 2026): Tokopedia lets ~2 page loads through per day, so read these a page or two a day. pages_read records the date each store-list page last loaded. A store counts as fully checked once every page has a date within the last 4 days; then set last_full to the oldest of those dates."
 }
